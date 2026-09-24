@@ -104,6 +104,7 @@
                     <ComboBoxItem Content="Pitagoryanotraygo" Tag="PythagoreanTrigo"/>
                     <ComboBoxItem Content="Binitwinon" Tag="Astroid"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
+                    <ComboBoxItem Content="Pasikarlidpa" Tag="Sinc"/>
                 </ComboBox>
             </StackPanel>
         </ScrollViewer>

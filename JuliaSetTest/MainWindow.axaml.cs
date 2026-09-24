@@ -319,6 +319,8 @@ public partial class MainWindow : Window
 
     private static class EscapeCriteria
     {
+        private static Random _random = new();
+        
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EuclideanDist(float zRe, float zIm) => zRe * zRe + zIm * zIm;
         
@@ -360,6 +362,11 @@ public partial class MainWindow : Window
         
         // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
         public static float XPowY(float zRe, float zIm) => MathF.Pow(Math.Abs(zRe), zIm);
+        
+        // Only works between 0-1
+        public static float Sinc(float zRe, float zIm) => (zRe == 0 || zIm == 0) ?
+            0 :
+            2 * MathF.Sin(zRe * zIm) / (zRe * zIm);
 
         // Some TODO: Canberry Distance (need c and z)
     }
@@ -375,5 +382,6 @@ public partial class MainWindow : Window
         { "PythagoreanTrigo", EscapeCriteria.PythagoreanTrigo },
         { "Astroid", EscapeCriteria.Astroid },
         { "XPowY", EscapeCriteria.XPowY },
+        { "Sinc", EscapeCriteria.Sinc }
     };
 }
