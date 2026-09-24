@@ -59,6 +59,14 @@
                         SmallChange="1"
                         LargeChange="10"
                         ValueChanged="KinalilukanSlider_OnValueChanged" />
+                
+                <TextBlock x:Name="ResolusyongNatural" Text="ResolusyongNatural: 256" />
+                <NumericUpDown Name="ResolusyongNaturalSpinner"
+                               Value="256"
+                               Minimum="128"
+                               Maximum="640"
+                               Increment="1"
+                               ValueChanged="ResolusyongLoobSpinner_OnValueChanged" />
             </StackPanel>
         </ScrollViewer>
 

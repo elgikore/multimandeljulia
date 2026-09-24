@@ -12,9 +12,9 @@ namespace JuliaSetTest;
 
 public partial class MainWindow : Window
 {
-    private const int Size = 480;
-    private readonly WriteableBitmap _bitmap = new(
-        new PixelSize(Size, Size),
+    private static int _size = 480;
+    private static WriteableBitmap _bitmap = new(
+        new PixelSize(_size, _size),
         new Vector(96, 96),
         PixelFormat.Rgba8888,
         AlphaFormat.Premul
@@ -169,6 +169,29 @@ public partial class MainWindow : Window
             (float)SanginiphanSpinner.Value!, 
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void ResolusyongLoobSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        int newVal = (int)e.NewValue!;
+        ResolusyongNatural.Text = $"Resolusyong-Loob: {newVal}";
+        _size = newVal;
+        
+        _bitmap = new WriteableBitmap(
+            new PixelSize(_size, _size),
+            new Vector(96, 96),
+            PixelFormat.Rgba8888,
+            AlphaFormat.Premul
+        );
+        
+        MyImageControl.Source = _bitmap;
+
+        NaiveJulia((float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!);
+        
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 }
