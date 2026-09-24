@@ -67,6 +67,22 @@
                                Maximum="640"
                                Increment="1"
                                ValueChanged="ResolusyongLoobSpinner_OnValueChanged" />
+                
+                <TextBlock x:Name="PakasA" Text="PakasA: 1" />
+                <NumericUpDown Name="PakasASpinner"
+                               Value="1.0"
+                               Minimum="-100.0"
+                               Maximum="100.0"
+                               Increment="0.00000001"
+                               ValueChanged="PakasASpinner_OnValueChanged" />
+                
+                <TextBlock x:Name="PakasB" Text="PakasB: 1" />
+                <NumericUpDown Name="PakasBSpinner"
+                               Value="1.0"
+                               Minimum="-100.0"
+                               Maximum="100.0"
+                               Increment="0.00000001"
+                               ValueChanged="PakasBSpinner_OnValueChanged" />
             </StackPanel>
         </ScrollViewer>
 

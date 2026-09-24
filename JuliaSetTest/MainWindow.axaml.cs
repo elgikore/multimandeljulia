@@ -28,10 +28,20 @@ public partial class MainWindow : Window
         NaiveJulia((float) PainsimaXSpinner.Value!, 
             (float) PainsimaYSpinner.Value!,
             (float)SangiphanSpinner.Value!, 
-            (float)SanginiphanSpinner.Value!);
+            (float)SanginiphanSpinner.Value!, 
+            1,
+            1);
     }
 
-    private unsafe void NaiveJulia(float offsetX, float offsetY, float cRe, float cIm, float zoom = 1.0f, int maxIterations = 200)
+    private unsafe void NaiveJulia(
+        float offsetX, 
+        float offsetY, 
+        float cRe, 
+        float cIm,
+        float alpha,
+        float beta,
+        float zoom = 1.0f, 
+        int maxIterations = 200)
     {
         float centerX =  0.0f + offsetX; 
         float centerY =  0.0f - offsetY;
@@ -65,8 +75,8 @@ public partial class MainWindow : Window
                 
                 while ((zRe * zRe + zIm * zIm <= 4.0f) && iteration < maxIterations)
                 {
-                    float zReNext = zRe * zRe - zIm * zIm + cRe;
-                    zIm = 2.0f * zRe * zIm + cIm;
+                    float zReNext = (alpha * zRe * zRe) - (alpha * zIm * zIm) + (beta * cRe);
+                    zIm = 2.0f * alpha * zRe * zIm + (beta * cIm);
                     zRe = zReNext;
                     iteration++;
                 }
@@ -96,7 +106,9 @@ public partial class MainWindow : Window
             (float) PainsimaXSpinner.Value!, 
             (float) PainsimaYSpinner.Value!, 
             (float)SangiphanSpinner.Value!, 
-            (float)SanginiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!,
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, newVal), 
             (int)KinalilukanSlider.Value
         );
@@ -111,7 +123,9 @@ public partial class MainWindow : Window
             (float) PainsimaXSpinner.Value!, 
             (float) PainsimaYSpinner.Value!,
             newVal, 
-            (float)SanginiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!,
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -126,6 +140,8 @@ public partial class MainWindow : Window
             (float) PainsimaYSpinner.Value!,
             (float)SangiphanSpinner.Value!, 
             newVal, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -140,6 +156,8 @@ public partial class MainWindow : Window
             (float) PainsimaYSpinner.Value!,
             (float)SangiphanSpinner.Value!, 
             (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, (float)PagkaduolSlider.Value), newVal);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -153,6 +171,8 @@ public partial class MainWindow : Window
             (float) PainsimaYSpinner.Value!,
             (float)SangiphanSpinner.Value!, 
             (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -167,6 +187,8 @@ public partial class MainWindow : Window
             newVal,
             (float)SangiphanSpinner.Value!, 
             (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -190,8 +212,45 @@ public partial class MainWindow : Window
         NaiveJulia((float) PainsimaXSpinner.Value!, 
             (float) PainsimaYSpinner.Value!,
             (float)SangiphanSpinner.Value!, 
-            (float)SanginiphanSpinner.Value!);
+            (float)SanginiphanSpinner.Value!,
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
+            MathF.Pow(10, (float)PagkaduolSlider.Value),
+            (int)KinalilukanSlider.Value);
         
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void PakasASpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        float newVal = (float)e.NewValue!;
+        PakasA.Text = $"PakasA: {newVal}";
+        NaiveJulia(
+            (float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!, 
+            newVal,
+            (float)PakasBSpinner.Value!,
+            MathF.Pow(10, (float)PagkaduolSlider.Value), 
+            (int)KinalilukanSlider.Value);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+    
+
+    private void PakasBSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        float newVal = (float)e.NewValue!;
+        PakasB.Text = $"PakasB: {newVal}";
+        NaiveJulia(
+            (float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            newVal,
+            MathF.Pow(10, (float)PagkaduolSlider.Value), 
+            (int)KinalilukanSlider.Value);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 }
