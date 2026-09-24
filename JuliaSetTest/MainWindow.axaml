@@ -28,7 +28,7 @@
                 
                 <TextBlock x:Name="Sangiphan" Text="Sangiphan: 0" />
                 <NumericUpDown Name="SangiphanSpinner"
-                               Value="0.0"
+                               Value="0.24"
                                Minimum="-2.0"
                                Maximum="2.0"
                                Increment="0.00000001"
@@ -36,7 +36,7 @@
 
                 <TextBlock x:Name="Sanginiphan" Text="Sanginiphan: 0" />
                 <NumericUpDown Name="SanginiphanSpinner"
-                               Value="0.0"
+                               Value="0.56"
                                Minimum="-2.0"
                                Maximum="2.0"
                                Increment="0.00000001"
@@ -95,9 +95,11 @@
                 <TextBlock x:Name="Panukdanan" Text="Panukdanan:"/>
                 <ComboBox Name="PanukdananComboBox" SelectedIndex="0" 
                           SelectionChanged="SelectingItemsControl_OnSelectionChanged">
-                    <ComboBoxItem Content="Euclidean" Tag="Euclidean"/>
-                    <ComboBoxItem Content="Manhattan" Tag="Manhattan"/>
-                    <ComboBoxItem Content="Chebyshev" Tag="Chebyshev"/>
+                    <ComboBoxItem Content="Yuklijano" Tag="Euclidean"/>
+                    <ComboBoxItem Content="Manhatan" Tag="Manhattan"/>
+                    <ComboBoxItem Content="Chebisyebe" Tag="Chebyshev"/>
+                    <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
+                    <ComboBoxItem Content="Plakang Ponkare" Tag="Poincare Disk"/>
                 </ComboBox>
             </StackPanel>
         </ScrollViewer>

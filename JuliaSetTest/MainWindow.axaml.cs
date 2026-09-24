@@ -327,6 +327,19 @@ public partial class MainWindow : Window
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float ChebyshevDist(float zRe, float zIm) => MathF.Max(MathF.Abs(zRe), MathF.Abs(zIm));
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float QuadraticDist(float zRe, float zIm) => (zRe * zRe) + (zRe * zIm) + (zIm * zIm);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float PoincareDiskFrom0(float zRe, float zIm)
+        {
+            // Let q = (0, 0) for simplification
+            // From inverse hyperbolic tan version
+            return MathF.Log2(1 + MathF.Sqrt((zRe * zRe) + (zRe * zIm)))
+                - MathF.Log2(1 - MathF.Sqrt((zRe * zRe) + (zRe * zIm)));
+        }
+        
     }
 
     private static readonly Dictionary<string, Func<float, float, float>> EscapeCriteriaLookup = new()
@@ -334,5 +347,7 @@ public partial class MainWindow : Window
         { "Euclidean", EscapeCriteria.EuclideanDist },
         { "Manhattan", EscapeCriteria.ManhattanDist },
         { "Chebyshev", EscapeCriteria.ChebyshevDist },
+        { "Quadratic", EscapeCriteria.QuadraticDist },
+        { "Poincare Disk", EscapeCriteria.PoincareDiskFrom0 },
     };
 }
