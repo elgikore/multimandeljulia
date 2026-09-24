@@ -367,8 +367,15 @@ public partial class MainWindow : Window
         public static float Sinc(float zRe, float zIm) => (zRe == 0 || zIm == 0) ?
             0 :
             2 * MathF.Sin(zRe * zIm) / (zRe * zIm);
+        
+        // https://youtu.be/2nCdBavzfCw?si=BZNXvOAXmfHKgK6O&t=70
+        public static float Tan(float zRe, float zIm) => MathF.Tan(zRe * zRe + zIm * zIm);
+        
+        // https://youtu.be/4XQWjM67Czk?si=sHWdqi4ZB8R_oSZS&t=219
+        public static float Expolinear(float zRe, float zIm) => zRe + zIm - MathF.Sin(MathF.Exp(zRe));
 
-        // Some TODO: Canberry Distance (need c and z)
+        
+        // Some TODO: Canberry Distance (need c and z), Zeta Function
     }
 
     private static readonly Dictionary<string, Func<float, float, float>> EscapeCriteriaLookup = new()
@@ -382,6 +389,8 @@ public partial class MainWindow : Window
         { "PythagoreanTrigo", EscapeCriteria.PythagoreanTrigo },
         { "Astroid", EscapeCriteria.Astroid },
         { "XPowY", EscapeCriteria.XPowY },
-        { "Sinc", EscapeCriteria.Sinc }
+        { "Sinc", EscapeCriteria.Sinc },
+        { "Tan", EscapeCriteria.Tan },
+        { "Expolinear", EscapeCriteria.Expolinear },
     };
 }

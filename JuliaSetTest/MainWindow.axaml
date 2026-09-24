@@ -105,6 +105,8 @@
                     <ComboBoxItem Content="Binitwinon" Tag="Astroid"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
                     <ComboBoxItem Content="Pasikarlidpa" Tag="Sinc"/>
+                    <ComboBoxItem Content="Liras" Tag="Tan"/>
+                    <ComboBoxItem Content="Santubuantanos" Tag="Expolinear"/>
                 </ComboBox>
             </StackPanel>
         </ScrollViewer>
