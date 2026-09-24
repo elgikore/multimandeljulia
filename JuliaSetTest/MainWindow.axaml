@@ -91,6 +91,14 @@
                                Maximum="100.0"
                                Increment="0.00000001"
                                ValueChanged="GawasananSpinner_OnValueChanged"/>
+                
+                <TextBlock x:Name="Panukdanan" Text="Panukdanan:"/>
+                <ComboBox Name="PanukdananComboBox" SelectedIndex="0" 
+                          SelectionChanged="SelectingItemsControl_OnSelectionChanged">
+                    <ComboBoxItem Content="Euclidean" Tag="Euclidean"/>
+                    <ComboBoxItem Content="Manhattan" Tag="Manhattan"/>
+                    <ComboBoxItem Content="Chebyshev" Tag="Chebyshev"/>
+                </ComboBox>
             </StackPanel>
         </ScrollViewer>
 
