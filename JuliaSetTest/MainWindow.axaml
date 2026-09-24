@@ -99,7 +99,11 @@
                     <ComboBoxItem Content="Manhatan" Tag="Manhattan"/>
                     <ComboBoxItem Content="Chebisyebe" Tag="Chebyshev"/>
                     <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
-                    <ComboBoxItem Content="Plakang Ponkare" Tag="Poincare Disk"/>
+                    <ComboBoxItem Content="Ponkareplaka" Tag="Poincare Disk"/>
+                    <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
+                    <ComboBoxItem Content="Pitagoryanotraygo" Tag="PythagoreanTrigo"/>
+                    <ComboBoxItem Content="Binitwinon" Tag="Astroid"/>
+                    <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
                 </ComboBox>
             </StackPanel>
         </ScrollViewer>

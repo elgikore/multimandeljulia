@@ -340,6 +340,28 @@ public partial class MainWindow : Window
                 - MathF.Log2(1 - MathF.Sqrt((zRe * zRe) + (zRe * zIm)));
         }
         
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        // Better to put a constant to really see the effect
+        public static float Atan2(float zRe, float zIm) => MathF.Atan2(zIm, zRe);
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        // Things get crazy on 0-2 escape threshold
+        public static float PythagoreanTrigo(float zRe, float zIm) 
+            // Sin and cos assignments are based on Euler identity
+            => MathF.Cos(zRe) * MathF.Cos(zRe) + MathF.Sin(zIm) * MathF.Sin(zIm);
+        
+        // https://mathworld.wolfram.com/Astroid.html
+        // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
+        public static float Astroid(float zRe, float zIm)
+        {
+            const float twoThirds = 0.6666666667f;
+            return MathF.Pow(MathF.Abs(zRe), twoThirds) + MathF.Pow(MathF.Abs(zIm), twoThirds);
+        }
+        
+        // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
+        public static float XPowY(float zRe, float zIm) => MathF.Pow(Math.Abs(zRe), zIm);
+
+        // Some TODO: Canberry Distance (need c and z)
     }
 
     private static readonly Dictionary<string, Func<float, float, float>> EscapeCriteriaLookup = new()
@@ -349,5 +371,9 @@ public partial class MainWindow : Window
         { "Chebyshev", EscapeCriteria.ChebyshevDist },
         { "Quadratic", EscapeCriteria.QuadraticDist },
         { "Poincare Disk", EscapeCriteria.PoincareDiskFrom0 },
+        { "Atan2", EscapeCriteria.Atan2 },
+        { "PythagoreanTrigo", EscapeCriteria.PythagoreanTrigo },
+        { "Astroid", EscapeCriteria.Astroid },
+        { "XPowY", EscapeCriteria.XPowY },
     };
 }
