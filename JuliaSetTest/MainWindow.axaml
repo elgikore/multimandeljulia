@@ -1,0 +1,70 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" Width="920" Height="640"
+        x:Class="JuliaSetTest.MainWindow"
+        Title="JuliaSetTest">
+    <Grid ColumnDefinitions="*, Auto">
+        <ScrollViewer
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20" Spacing="5">
+                <TextBlock x:Name="PainsimaX" Text="Painsima-X: 0" />
+                <NumericUpDown Name="PainsimaXSpinner"
+                               Value="0.0"
+                               Minimum="-2.0"
+                               Maximum="2.0"
+                               Increment="0.00000001"
+                               ValueChanged="PainsimaXSpinner_OnValueChanged" />
+                
+                <TextBlock x:Name="PainsimaY" Text="Painsima-Y: 0" />
+                <NumericUpDown Name="PainsimaYSpinner"
+                               Value="0.0"
+                               Minimum="-2.0"
+                               Maximum="2.0"
+                               Increment="0.00000001"
+                               ValueChanged="PainsimaYSpinner_OnValueChanged" />
+                
+                <TextBlock x:Name="Sangiphan" Text="Sangiphan: 0" />
+                <NumericUpDown Name="SangiphanSpinner"
+                               Value="0.0"
+                               Minimum="-2.0"
+                               Maximum="2.0"
+                               Increment="0.00000001"
+                               ValueChanged="SangiphanSpinner_OnValueChanged" />
+
+                <TextBlock x:Name="Sanginiphan" Text="Sanginiphan: 0" />
+                <NumericUpDown Name="SanginiphanSpinner"
+                               Value="0.0"
+                               Minimum="-2.0"
+                               Maximum="2.0"
+                               Increment="0.00000001"
+                               ValueChanged="SanginiphanSpinner_OnValueChanged" />
+
+                <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
+                <Slider x:Name="PagkaduolSlider"
+                        Minimum="-1"
+                        Maximum="8"
+                        Value="0"
+                        ValueChanged="PagkaduolSlider_OnValueChanged" />
+
+                <TextBlock x:Name="Kinalilukan" Text="Kinalilukan: 100" />
+                <Slider x:Name="KinalilukanSlider"
+                        Minimum="100"
+                        Maximum="1000"
+                        Value="100"
+                        TickFrequency="1"
+                        IsSnapToTickEnabled="True"
+                        SmallChange="1"
+                        LargeChange="10"
+                        ValueChanged="KinalilukanSlider_OnValueChanged" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Image Grid.Column="1" x:Name="MyImageControl"
+               Width="640"
+               Height="640"
+               RenderOptions.BitmapInterpolationMode="None" />
+    </Grid>
+</Window>
