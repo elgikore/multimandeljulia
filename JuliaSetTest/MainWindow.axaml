@@ -60,7 +60,7 @@
                         LargeChange="10"
                         ValueChanged="KinalilukanSlider_OnValueChanged" />
                 
-                <TextBlock x:Name="ResolusyongNatural" Text="ResolusyongNatural: 256" />
+                <TextBlock x:Name="ResolusyongNatural" Text="Resolusyong Natural: 256" />
                 <NumericUpDown Name="ResolusyongNaturalSpinner"
                                Value="256"
                                Minimum="128"
@@ -83,6 +83,14 @@
                                Maximum="100.0"
                                Increment="0.00000001"
                                ValueChanged="PakasBSpinner_OnValueChanged" />
+                
+                <TextBlock x:Name="Gawasanan" Text="Gawasanan: 4" />
+                <NumericUpDown Name="GawasananSpinner"
+                               Value="4.0"
+                               Minimum="-100.0"
+                               Maximum="100.0"
+                               Increment="0.00000001"
+                               ValueChanged="GawasananSpinner_OnValueChanged"/>
             </StackPanel>
         </ScrollViewer>
 
