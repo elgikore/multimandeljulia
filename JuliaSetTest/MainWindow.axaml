@@ -60,6 +60,15 @@
                         LargeChange="10"
                         ValueChanged="KinalilukanSlider_OnValueChanged" />
                 
+                <TextBlock x:Name="Kalamdagan" Text="Kalamdagan: 1" />
+                <Slider x:Name="KalamdaganSlider"
+                        Minimum="0.15"
+                        TickFrequency="0.05" 
+                        IsSnapToTickEnabled="True"
+                        Maximum="2"
+                        Value="1"
+                        ValueChanged="KalamdaganSlider_OnValueChanged" />
+                
                 <TextBlock x:Name="ResolusyongNatural" Text="Resolusyong Natural: 256" />
                 <NumericUpDown Name="ResolusyongNaturalSpinner"
                                Value="256"

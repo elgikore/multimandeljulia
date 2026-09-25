@@ -41,8 +41,8 @@ public unsafe partial class MainWindow : Window
     private const uint EscapeColor = ((uint)255 << 24) | ((uint)11 << 16) | ((uint)9 << 8) | 3;
 
 
-    private static float cachedCRe;
-    private static float cachedCIm;
+    private static float _cachedCRe;
+    private static float _cachedCIm;
     
     public MainWindow()
     {
@@ -68,11 +68,12 @@ public unsafe partial class MainWindow : Window
         int maxIterations = 100,
         float escapeThreshold = 4.0f,
         float criteriaCoeff = 1,
-        Func<float, float, float>? criteria = null)
+        Func<float, float, float>? criteria = null,
+        float gammaCorrection = 1)
     {
         criteria ??= EscapeCriteria.EuclideanDist;
-        cachedCRe = cRe;
-        cachedCIm = cIm;
+        _cachedCRe = cRe;
+        _cachedCIm = cIm;
         
         float centerX =  0.0f + offsetX; 
         float centerY =  0.0f - offsetY;
@@ -112,7 +113,7 @@ public unsafe partial class MainWindow : Window
                     iteration++;
                 }
                 
-                uint color = ToRgbaHex(iteration, maxIterations, px, (int)py);
+                uint color = ToRgbaHex(iteration, maxIterations, px, (int)py, gammaCorrection);
                 
                 ptr[(int)py * stride + px] = color;
             }
@@ -129,7 +130,7 @@ public unsafe partial class MainWindow : Window
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint ToRgbaHex(int iteration, int maxIterations, int x, int y)
+    private static uint ToRgbaHex(int iteration, int maxIterations, int x, int y, float gammaCorrection)
     {
         const float oneOver255 = 0.003921568627450980f;
         const float veryDarkGray = 1.0f;
@@ -138,11 +139,12 @@ public unsafe partial class MainWindow : Window
         const float veryLightGrayNorm = veryLightGray * oneOver255;
         
         float normValue = (float)iteration / maxIterations;
+        float gammaCorrect = MathF.Pow(normValue, gammaCorrection);
         
-        // Clamp
-        normValue = (normValue < veryDarkGrayNorm) ? 
+        // Clamp and set as new norm value
+        normValue = (gammaCorrect < veryDarkGrayNorm) ? 
             veryDarkGrayNorm : 
-            (normValue > veryLightGrayNorm) ? veryLightGrayNorm : normValue;
+            (gammaCorrect > veryLightGrayNorm) ? veryLightGrayNorm : gammaCorrect;
         
         // https://web.archive.org/web/20260626172418/https://spencerszabados.github.io/blog/2022/bayer-dithering/
         // It uses 255 * formula to scale back from normalized (c-1) to represent the discrete grayscale (255 colors)
@@ -172,7 +174,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!
         );
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -192,7 +195,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -211,7 +215,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -230,7 +235,8 @@ public unsafe partial class MainWindow : Window
             newVal,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -249,7 +255,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -268,7 +275,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -297,7 +305,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -317,7 +326,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
@@ -337,7 +347,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -356,7 +367,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             newVal,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -377,7 +389,8 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[tag]);
+            EscapeCriteriaLookup[tag],
+            (float)KalamdaganSlider.Value!);
         
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -397,7 +410,28 @@ public unsafe partial class MainWindow : Window
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
             newVal,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+    
+    private void KalamdaganSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        float newVal = (float)e.NewValue!;
+        Kalamdagan.Text = $"Kalamdagan: {newVal}";
+        NaiveJulia(
+            (float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
+            MathF.Pow(10, (float)PagkaduolSlider.Value), 
+            (int)KinalilukanSlider.Value,
+            (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            newVal);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -426,13 +460,13 @@ public unsafe partial class MainWindow : Window
         {
             // From inverse hyperbolic tan version of the metric and using the ln version of arctanh
             float numerator = MathF.Sqrt(
-                ((zRe - cachedCRe) * (zRe - cachedCRe)) 
-                + ((zIm - cachedCIm) * (zRe - cachedCIm)) 
+                ((zRe - _cachedCRe) * (zRe - _cachedCRe)) 
+                + ((zIm - _cachedCIm) * (zRe - _cachedCIm)) 
             );
 
             float denominator = MathF.Sqrt(
-                ((1 - (zRe * cachedCRe) + (zIm * cachedCIm)) * (1 - (zRe * cachedCRe) + (zIm * cachedCIm)) ) 
-                + (((zIm * cachedCRe) - (zRe * cachedCIm)) * ((zIm * cachedCRe) - (zRe * cachedCIm)))
+                ((1 - (zRe * _cachedCRe) + (zIm * _cachedCIm)) * (1 - (zRe * _cachedCRe) + (zIm * _cachedCIm)) ) 
+                + (((zIm * _cachedCRe) - (zRe * _cachedCIm)) * ((zIm * _cachedCRe) - (zRe * _cachedCIm)))
             );
 
             float x = numerator / denominator;
@@ -463,18 +497,18 @@ public unsafe partial class MainWindow : Window
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float BCE(float zRe, float zIm) =>
-            ((cachedCRe * MathF.Log(MathF.Abs(zRe)) + (1 - cachedCRe) * MathF.Log(MathF.Abs(1 - zRe)))
-             + (cachedCIm * MathF.Log(MathF.Abs(zIm)) + (1 - cachedCIm) * MathF.Log(MathF.Abs(1 - zIm)))) * -0.5f;
+            ((_cachedCRe * MathF.Log(MathF.Abs(zRe)) + (1 - _cachedCRe) * MathF.Log(MathF.Abs(1 - zRe)))
+             + (_cachedCIm * MathF.Log(MathF.Abs(zIm)) + (1 - _cachedCIm) * MathF.Log(MathF.Abs(1 - zIm)))) * -0.5f;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float KLDivergence(float zRe, float zIm) =>
-            (cachedCRe * (MathF.Log(MathF.Abs(cachedCRe)) - MathF.Log(MathF.Abs(zRe))))
-            + (cachedCIm * (MathF.Log(MathF.Abs(cachedCIm)) - MathF.Log(MathF.Abs(zIm))));
+            (_cachedCRe * (MathF.Log(MathF.Abs(_cachedCRe)) - MathF.Log(MathF.Abs(zRe))))
+            + (_cachedCIm * (MathF.Log(MathF.Abs(_cachedCIm)) - MathF.Log(MathF.Abs(zIm))));
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
 
         public static float HingeLoss(float zRe, float zIm) =>
-            (MathF.Max(0, 1 - (cachedCRe * zRe)) + MathF.Max(0, 1 - (cachedCIm * zIm))) * 0.5f;
+            (MathF.Max(0, 1 - (_cachedCRe * zRe)) + MathF.Max(0, 1 - (_cachedCIm * zIm))) * 0.5f;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float ReLU(float zRe, float zIm) => MathF.Max(0, zRe * zRe - zIm * zIm);
@@ -498,4 +532,6 @@ public unsafe partial class MainWindow : Window
         { "Hinge", EscapeCriteria.HingeLoss },
         { "ReLU", EscapeCriteria.ReLU },
     };
+
+    
 }
