@@ -101,13 +101,18 @@
                     <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
                     <ComboBoxItem Content="Ponkareplaka" Tag="Poincare Disk"/>
                     <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
-                    <ComboBoxItem Content="Pitagoryanotraygo" Tag="PythagoreanTrigo"/>
                     <ComboBoxItem Content="Binitwinon" Tag="Astroid"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
-                    <ComboBoxItem Content="Pasikarlidpa" Tag="Sinc"/>
-                    <ComboBoxItem Content="Liras" Tag="Tan"/>
-                    <ComboBoxItem Content="Santubuantanos" Tag="Expolinear"/>
+                    <ComboBoxItem Content="Entropi-gikankapares" Tag="BCE"/>
                 </ComboBox>
+                
+                <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />
+                <NumericUpDown Name="PakasPanukdananSpinner"
+                               Value="1.0"
+                               Minimum="-100.0"
+                               Maximum="100.0"
+                               Increment="0.00000001"
+                               ValueChanged="PakasPanukdananSpinner_OnValueChanged" />
             </StackPanel>
         </ScrollViewer>
 

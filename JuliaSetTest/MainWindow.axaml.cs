@@ -20,6 +20,9 @@ public partial class MainWindow : Window
         PixelFormat.Rgba8888,
         AlphaFormat.Premul
     );
+
+    private static float cachedCRe;
+    private static float cachedCIm;
     
     public MainWindow()
     {
@@ -47,6 +50,8 @@ public partial class MainWindow : Window
         Func<float, float, float>? criteria = null)
     {
         criteria ??= EscapeCriteria.EuclideanDist;
+        cachedCRe = cRe;
+        cachedCIm = cIm;
         
         float centerX =  0.0f + offsetX; 
         float centerY =  0.0f - offsetY;
@@ -346,14 +351,9 @@ public partial class MainWindow : Window
         // Better to put a constant to really see the effect
         public static float Atan2(float zRe, float zIm) => MathF.Atan2(zIm, zRe);
         
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        // Things get crazy on 0-2 escape threshold
-        public static float PythagoreanTrigo(float zRe, float zIm) 
-            // Sin and cos assignments are based on Euler identity
-            => MathF.Cos(zRe) * MathF.Cos(zRe) + MathF.Sin(zIm) * MathF.Sin(zIm);
-        
         // https://mathworld.wolfram.com/Astroid.html
         // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float Astroid(float zRe, float zIm)
         {
             const float twoThirds = 0.6666666667f;
@@ -361,19 +361,14 @@ public partial class MainWindow : Window
         }
         
         // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float XPowY(float zRe, float zIm) => MathF.Pow(Math.Abs(zRe), zIm);
         
-        // Only works between 0-1
-        public static float Sinc(float zRe, float zIm) => (zRe == 0 || zIm == 0) ?
-            0 :
-            2 * MathF.Sin(zRe * zIm) / (zRe * zIm);
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float BCE(float zRe, float zIm) =>
+            ((cachedCRe * MathF.Log(MathF.Abs(zRe)) + (1 - cachedCRe) * MathF.Log(MathF.Abs(1 - zRe)))
+             + (cachedCIm * MathF.Log(MathF.Abs(zIm)) + (1 - cachedCIm) * MathF.Log(MathF.Abs(1 - zIm)))) * -0.5f;
         
-        // https://youtu.be/2nCdBavzfCw?si=BZNXvOAXmfHKgK6O&t=70
-        public static float Tan(float zRe, float zIm) => MathF.Tan(zRe * zRe + zIm * zIm);
-        
-        // https://youtu.be/4XQWjM67Czk?si=sHWdqi4ZB8R_oSZS&t=219
-        public static float Expolinear(float zRe, float zIm) => zRe + zIm - MathF.Sin(MathF.Exp(zRe));
-
         
         // Some TODO: Canberry Distance (need c and z), Zeta Function
     }
@@ -386,11 +381,13 @@ public partial class MainWindow : Window
         { "Quadratic", EscapeCriteria.QuadraticDist },
         { "Poincare Disk", EscapeCriteria.PoincareDiskFrom0 },
         { "Atan2", EscapeCriteria.Atan2 },
-        { "PythagoreanTrigo", EscapeCriteria.PythagoreanTrigo },
         { "Astroid", EscapeCriteria.Astroid },
         { "XPowY", EscapeCriteria.XPowY },
-        { "Sinc", EscapeCriteria.Sinc },
-        { "Tan", EscapeCriteria.Tan },
-        { "Expolinear", EscapeCriteria.Expolinear },
+        { "BCE", EscapeCriteria.BCE },
     };
+
+    private void PakasPanukdananSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        throw new NotImplementedException();
+    }
 }
