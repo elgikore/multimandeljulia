@@ -45,8 +45,9 @@ public partial class MainWindow : Window
         float alpha,
         float beta,
         float zoom = 1.0f, 
-        int maxIterations = 200,
+        int maxIterations = 100,
         float escapeThreshold = 4.0f,
+        float criteriaCoeff = 1,
         Func<float, float, float>? criteria = null)
     {
         criteria ??= EscapeCriteria.EuclideanDist;
@@ -83,7 +84,7 @@ public partial class MainWindow : Window
                 float zIm = im;
                 int iteration = 0;
                 
-                while ((criteria(zRe, zIm) <= escapeThreshold) && iteration < maxIterations)
+                while ((criteriaCoeff * criteria(zRe, zIm) <= escapeThreshold) && iteration < maxIterations)
                 {
                     float zReNext = (alpha * zRe * zRe) - (alpha * zIm * zIm) + (beta * cRe);
                     zIm = 2.0f * alpha * zRe * zIm + (beta * cIm);
@@ -122,6 +123,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, newVal), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]
         );
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -141,6 +143,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -159,6 +162,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -177,6 +181,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             newVal,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -195,6 +200,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -213,6 +219,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -241,6 +248,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value),
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -260,6 +268,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -279,6 +288,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -297,6 +307,7 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             newVal,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -317,8 +328,28 @@ public partial class MainWindow : Window
             MathF.Pow(10, (float)PagkaduolSlider.Value), 
             (int)KinalilukanSlider.Value,
             (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
             EscapeCriteriaLookup[tag]);
         
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+    
+    private void PakasPanukdananSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        float newVal = (float)e.NewValue!;
+        PakasPanukdanan.Text = $"Pakas (Panukdanan): {newVal}";
+        NaiveJulia(
+            (float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanSpinner.Value!, 
+            (float)SanginiphanSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
+            MathF.Pow(10, (float)PagkaduolSlider.Value), 
+            (int)KinalilukanSlider.Value,
+            (float)GawasananSpinner.Value!,
+            newVal,
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!]);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -328,6 +359,10 @@ public partial class MainWindow : Window
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float EuclideanDist(float zRe, float zIm) => zRe * zRe + zIm * zIm;
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        // EuclideanDist = DeaneucliDist
+        public static float DeaneucliDist(float zRe, float zIm) => zRe * zRe - zIm * zIm;
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float ManhattanDist(float zRe, float zIm) => MathF.Abs(zRe) - MathF.Abs(zIm);
@@ -348,17 +383,17 @@ public partial class MainWindow : Window
         }
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        // Better to put a constant to really see the effect
         public static float Atan2(float zRe, float zIm) => MathF.Atan2(zIm, zRe);
-        
-        // https://mathworld.wolfram.com/Astroid.html
-        // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float Astroid(float zRe, float zIm)
+        public static float Factorial(float zRe, float zIm)
         {
-            const float twoThirds = 0.6666666667f;
-            return MathF.Pow(MathF.Abs(zRe), twoThirds) + MathF.Pow(MathF.Abs(zIm), twoThirds);
+            float x = (zRe * zRe - zIm * zIm); // Using the real part of z^2 looks cooler
+            
+            // ln version of sqrt(2pi * x) * (x / e) ** x
+            return 0.5f * MathF.Log(MathF.Abs(2 * MathF.PI * x)) + (x * (MathF.Log(MathF.Abs(x)) - 1));
         }
+            
         
         // Need Math.Abs() in base because Math.Pow is actually using the exp version i.e. e^(y ln x)
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -368,26 +403,28 @@ public partial class MainWindow : Window
         public static float BCE(float zRe, float zIm) =>
             ((cachedCRe * MathF.Log(MathF.Abs(zRe)) + (1 - cachedCRe) * MathF.Log(MathF.Abs(1 - zRe)))
              + (cachedCIm * MathF.Log(MathF.Abs(zIm)) + (1 - cachedCIm) * MathF.Log(MathF.Abs(1 - zIm)))) * -0.5f;
-        
-        
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float KLDivergence(float zRe, float zIm) =>
+            (cachedCRe * (MathF.Log(MathF.Abs(cachedCRe)) - MathF.Log(MathF.Abs(zRe))))
+            + (cachedCIm * (MathF.Log(MathF.Abs(cachedCIm)) - MathF.Log(MathF.Abs(zIm))));
+
+
         // Some TODO: Canberry Distance (need c and z), Zeta Function
     }
 
     private static readonly Dictionary<string, Func<float, float, float>> EscapeCriteriaLookup = new()
     {
         { "Euclidean", EscapeCriteria.EuclideanDist },
+        { "Deaneucli", EscapeCriteria.DeaneucliDist },
         { "Manhattan", EscapeCriteria.ManhattanDist },
         { "Chebyshev", EscapeCriteria.ChebyshevDist },
         { "Quadratic", EscapeCriteria.QuadraticDist },
         { "Poincare Disk", EscapeCriteria.PoincareDiskFrom0 },
         { "Atan2", EscapeCriteria.Atan2 },
-        { "Astroid", EscapeCriteria.Astroid },
+        { "Factorial", EscapeCriteria.Factorial },
         { "XPowY", EscapeCriteria.XPowY },
         { "BCE", EscapeCriteria.BCE },
+        { "KL", EscapeCriteria.KLDivergence },
     };
-
-    private void PakasPanukdananSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
-    {
-        throw new NotImplementedException();
-    }
 }

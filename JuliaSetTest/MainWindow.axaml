@@ -96,14 +96,16 @@
                 <ComboBox Name="PanukdananComboBox" SelectedIndex="0" 
                           SelectionChanged="SelectingItemsControl_OnSelectionChanged">
                     <ComboBoxItem Content="Yuklijano" Tag="Euclidean"/>
+                    <ComboBoxItem Content="Janoyukli" Tag="Deaneucli"/>
                     <ComboBoxItem Content="Manhatan" Tag="Manhattan"/>
                     <ComboBoxItem Content="Chebisyebe" Tag="Chebyshev"/>
                     <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
                     <ComboBoxItem Content="Ponkareplaka" Tag="Poincare Disk"/>
                     <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
-                    <ComboBoxItem Content="Binitwinon" Tag="Astroid"/>
+                    <ComboBoxItem Content="Pilopiloihap" Tag="Factorial"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
                     <ComboBoxItem Content="Entropi-gikankapares" Tag="BCE"/>
+                    <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/>
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />
