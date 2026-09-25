@@ -45,7 +45,7 @@
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
                 <Slider x:Name="PagkaduolSlider"
                         Minimum="-1"
-                        Maximum="8"
+                        Maximum="7"
                         Value="0"
                         ValueChanged="PagkaduolSlider_OnValueChanged" />
 
@@ -100,12 +100,14 @@
                     <ComboBoxItem Content="Manhatan" Tag="Manhattan"/>
                     <ComboBoxItem Content="Chebisyebe" Tag="Chebyshev"/>
                     <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
-                    <ComboBoxItem Content="Ponkareplaka" Tag="Poincare Disk"/>
+                    <ComboBoxItem Content="Ponkare" Tag="Poincare"/>
                     <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
                     <ComboBoxItem Content="Pilopiloihap" Tag="Factorial"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
                     <ComboBoxItem Content="Entropi-gikankapares" Tag="BCE"/>
                     <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/>
+                    <ComboBoxItem Content="Eslayde" Tag="Hinge" />
+                    <ComboBoxItem Content="Patagtanos" Tag="ReLU" />
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />

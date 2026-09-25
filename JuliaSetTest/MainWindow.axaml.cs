@@ -13,7 +13,7 @@ namespace JuliaSetTest;
 
 public partial class MainWindow : Window
 {
-    private static int _size = 480;
+    private static int _size = 256;
     private static WriteableBitmap _bitmap = new(
         new PixelSize(_size, _size),
         new Vector(96, 96),
@@ -374,12 +374,22 @@ public partial class MainWindow : Window
         public static float QuadraticDist(float zRe, float zIm) => (zRe * zRe) + (zRe * zIm) + (zIm * zIm);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float PoincareDiskFrom0(float zRe, float zIm)
+        public static float PoincareMetric(float zRe, float zIm)
         {
-            // Let q = (0, 0) for simplification
-            // From inverse hyperbolic tan version
-            return MathF.Log2(1 + MathF.Sqrt((zRe * zRe) + (zRe * zIm)))
-                - MathF.Log2(1 - MathF.Sqrt((zRe * zRe) + (zRe * zIm)));
+            // From inverse hyperbolic tan version of the metric and using the ln version of arctanh
+            float numerator = MathF.Sqrt(
+                ((zRe - cachedCRe) * (zRe - cachedCRe)) 
+                + ((zIm - cachedCIm) * (zRe - cachedCIm)) 
+            );
+
+            float denominator = MathF.Sqrt(
+                ((1 - (zRe * cachedCRe) + (zIm * cachedCIm)) * (1 - (zRe * cachedCRe) + (zIm * cachedCIm)) ) 
+                + (((zIm * cachedCRe) - (zRe * cachedCIm)) * ((zIm * cachedCRe) - (zRe * cachedCIm)))
+            );
+
+            float x = numerator / denominator;
+            
+            return MathF.Log(MathF.Abs((1 + x) / (1 - x)));
         }
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -390,8 +400,12 @@ public partial class MainWindow : Window
         {
             float x = (zRe * zRe - zIm * zIm); // Using the real part of z^2 looks cooler
             
-            // ln version of sqrt(2pi * x) * (x / e) ** x
-            return 0.5f * MathF.Log(MathF.Abs(2 * MathF.PI * x)) + (x * (MathF.Log(MathF.Abs(x)) - 1));
+            // Stirling approximation sqrt(2pi * x) * (x / e) ** x
+            return (x < 0)
+                // Flip the sign of x to avoid NaN in Sqrt and others
+                ? (1 / (MathF.Sqrt(2 * MathF.PI * MathF.Abs(x)) * MathF.Pow(MathF.Abs(MathF.Abs(x) / MathF.E), MathF.Abs(x))))
+                  * (MathF.PI / MathF.Sin(MathF.PI * x))
+                : MathF.Sqrt(2 * MathF.PI * x) * MathF.Pow(x / MathF.E, x);
         }
             
         
@@ -409,6 +423,13 @@ public partial class MainWindow : Window
             (cachedCRe * (MathF.Log(MathF.Abs(cachedCRe)) - MathF.Log(MathF.Abs(zRe))))
             + (cachedCIm * (MathF.Log(MathF.Abs(cachedCIm)) - MathF.Log(MathF.Abs(zIm))));
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+
+        public static float HingeLoss(float zRe, float zIm) =>
+            (MathF.Max(0, 1 - (cachedCRe * zRe)) + MathF.Max(0, 1 - (cachedCIm * zIm))) * 0.5f;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float ReLU(float zRe, float zIm) => MathF.Max(0, zRe * zRe - zIm * zIm);
 
         // Some TODO: Canberry Distance (need c and z), Zeta Function
     }
@@ -420,11 +441,13 @@ public partial class MainWindow : Window
         { "Manhattan", EscapeCriteria.ManhattanDist },
         { "Chebyshev", EscapeCriteria.ChebyshevDist },
         { "Quadratic", EscapeCriteria.QuadraticDist },
-        { "Poincare Disk", EscapeCriteria.PoincareDiskFrom0 },
+        { "Poincare", EscapeCriteria.PoincareMetric },
         { "Atan2", EscapeCriteria.Atan2 },
         { "Factorial", EscapeCriteria.Factorial },
         { "XPowY", EscapeCriteria.XPowY },
         { "BCE", EscapeCriteria.BCE },
         { "KL", EscapeCriteria.KLDivergence },
+        { "Hinge", EscapeCriteria.HingeLoss },
+        { "ReLU", EscapeCriteria.ReLU },
     };
 }
