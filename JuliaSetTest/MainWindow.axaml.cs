@@ -11,7 +11,7 @@ using Avalonia.Threading;
 
 namespace JuliaSetTest;
 
-public partial class MainWindow : Window
+public unsafe partial class MainWindow : Window
 {
     private static int _size = 256;
     private static WriteableBitmap _bitmap = new(
@@ -20,6 +20,26 @@ public partial class MainWindow : Window
         PixelFormat.Rgba8888,
         AlphaFormat.Premul
     );
+
+    private static readonly float[] Bayer4X4Lut =
+    [
+        0.0f / 16.0f, 8.0f / 16.0f, 2.0f / 16.0f, 10.0f / 16.0f,
+        12.0f / 16.0f, 4.0f / 16.0f, 14.0f / 16.0f, 6.0f / 16.0f,
+        3.0f / 16.0f, 11.0f / 16.0f, 1.0f / 16.0f, 9.0f / 16.0f,
+        15.0f / 16.0f, 7.0f / 16.0f, 13.0f / 16.0f, 5.0f / 16.0f
+    ];
+    
+    private static readonly uint[] FourColorPalette =
+    [
+        // Order: ARGB
+        ((uint)255 << 24) | ((uint)32 << 16) | ((uint)24 << 8) | 8, // Darkest
+        ((uint)255 << 24) | ((uint)86 << 16) | ((uint)104 << 8) | 52, // Mid-dark
+        ((uint)255 << 24) | ((uint)112 << 16) | ((uint)192 << 8) | 136, // Mid-Light
+        ((uint)255 << 24) | ((uint)208 << 16) | ((uint)248 << 8) | 224, // Lightest
+    ];
+
+    private const uint EscapeColor = ((uint)255 << 24) | ((uint)11 << 16) | ((uint)9 << 8) | 3;
+
 
     private static float cachedCRe;
     private static float cachedCIm;
@@ -92,21 +112,49 @@ public partial class MainWindow : Window
                     iteration++;
                 }
                 
-                byte colorVal = (byte)((float)iteration / maxIterations * 255f);
-                
-                uint color = (iteration == maxIterations) 
-                    ? 0xFF000000  // Core (black inside set)
-                    : ToRgbaHex(colorVal, colorVal, colorVal);
+                uint color = ToRgbaHex(iteration, maxIterations, px, (int)py);
                 
                 ptr[(int)py * stride + px] = color;
             }
         });
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static float CoordToBayer(int x, int y) {
+        x &= 3; // & 3 == % 4 (bitwise works for mod powers of 2)
+        y &= 3;
+        int idx = y * 4 + x; // 2d -> 1d coord. (4 means that there are 4 cols. in 4x4)
+
+        return Bayer4X4Lut[idx];
+    }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static uint ToRgbaHex(byte r, byte g, byte b, byte a = 255)
+    private static uint ToRgbaHex(int iteration, int maxIterations, int x, int y)
     {
-        return ((uint)a << 24) | ((uint)b << 16) | ((uint)g << 8) | r;
+        const float oneOver255 = 0.003921568627450980f;
+        const float veryDarkGray = 1.0f;
+        const float veryLightGray = 240.0f;
+        const float veryDarkGrayNorm = veryDarkGray * oneOver255;
+        const float veryLightGrayNorm = veryLightGray * oneOver255;
+        
+        float normValue = (float)iteration / maxIterations;
+        
+        // Clamp
+        normValue = (normValue < veryDarkGrayNorm) ? 
+            veryDarkGrayNorm : 
+            (normValue > veryLightGrayNorm) ? veryLightGrayNorm : normValue;
+        
+        // https://web.archive.org/web/20260626172418/https://spencerszabados.github.io/blog/2022/bayer-dithering/
+        // It uses 255 * formula to scale back from normalized (c-1) to represent the discrete grayscale (255 colors)
+        // but since we use 4 colors, 3 * formula => 3 and /(4-1) (c=4) cancels out
+        float bayerValueFromCoord = CoordToBayer(x, y);
+        
+        // pixel(x,y) in the original is normalized color, but we get the color from normalized iteration, so it still works
+        // also we are using GB palette, it makes things easier
+        float ditherValue = bayerValueFromCoord + ((FourColorPalette.Length - 1) * normValue);
+        int colorIdx = (int)MathF.Floor(ditherValue);
+    
+        return (iteration == maxIterations) ? EscapeColor : FourColorPalette[colorIdx];
     }
 
     private void PagkaduolSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)

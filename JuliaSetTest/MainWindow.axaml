@@ -51,7 +51,7 @@
 
                 <TextBlock x:Name="Kinalilukan" Text="Kinalilukan: 100" />
                 <Slider x:Name="KinalilukanSlider"
-                        Minimum="100"
+                        Minimum="2"
                         Maximum="1000"
                         Value="100"
                         TickFrequency="1"
