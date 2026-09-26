@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     private static bool _isMandelbrot = true;
     private const int Mandelbrot = 0;
     private const int Julia = 1;
-    private static int _lastLerpValue = Mandelbrot;
+    private static float _lastLerpValue = Mandelbrot;
     
     public MainWindow()
     {
@@ -732,6 +732,24 @@ public partial class MainWindow : Window
     
     private void MandelbrotToJuliaLerpZSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        throw new NotImplementedException();
+        _lastLerpValue = (float)e.NewValue;
+        
+        MultiMandelJulia(
+            (float) PainsimaXSpinner.Value!, 
+            (float) PainsimaYSpinner.Value!,
+            (float)SangiphanZSpinner.Value!,
+            (float)SanginiphanZSpinner.Value!,
+            (float)SangiphanCSpinner.Value!, 
+            (float)SanginiphanCSpinner.Value!, 
+            (float)PakasASpinner.Value!,
+            (float)PakasBSpinner.Value!,
+            _lastLerpValue,
+            MathF.Pow(10, (float)PagkaduolSlider.Value), 
+            (int)KinalilukanSlider.Value,
+            (float)GawasananSpinner.Value!,
+            (float)PakasPanukdananSpinner.Value!,
+            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
+            (float)KalamdaganSlider.Value!);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 }
