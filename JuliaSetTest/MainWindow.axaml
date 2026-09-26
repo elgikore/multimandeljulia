@@ -26,21 +26,62 @@
                                Increment="0.00000001"
                                ValueChanged="PainsimaYSpinner_OnValueChanged" />
                 
-                <TextBlock x:Name="Sangiphan" Text="Sangiphan: 0" />
-                <NumericUpDown Name="SangiphanSpinner"
-                               Value="0.24"
-                               Minimum="-2.0"
-                               Maximum="2.0"
-                               Increment="0.00000001"
-                               ValueChanged="SangiphanSpinner_OnValueChanged" />
+                <TextBlock x:Name="Paagi" Text="Paagi:"/>
+                <ComboBox Name="PaagiComboBox" SelectedIndex="0"
+                          SelectionChanged="PaagiComboBox_OnSelectionChanged">
+                    <ComboBoxItem Content="Mandelbroto" Tag="Mandelbrot"/>
+                    <ComboBoxItem Content="Julya" Tag="Julia"/>
+                    <ComboBoxItem Content="Mandeljulya" Tag="Mandeljulia"/>
+                </ComboBox>
+                
+                <StackPanel x:Name="PangontrolZ" Margin="20" Spacing="5">
+                    <TextBlock x:Name="SangiphanZ" Text="SangiphanZ: 0" />
+                    <NumericUpDown Name="SangiphanZSpinner"
+                                   Value="0"
+                                   Minimum="-2.0"
+                                   Maximum="2.0"
+                                   Increment="0.00000001"
+                                   ValueChanged="SangiphanZSpinner_OnValueChanged"
+                    />
 
-                <TextBlock x:Name="Sanginiphan" Text="Sanginiphan: 0" />
-                <NumericUpDown Name="SanginiphanSpinner"
-                               Value="0.56"
-                               Minimum="-2.0"
-                               Maximum="2.0"
-                               Increment="0.00000001"
-                               ValueChanged="SanginiphanSpinner_OnValueChanged" />
+                    <TextBlock x:Name="SanginiphanZ" Text="SanginiphanZ: 0" />
+                    <NumericUpDown Name="SanginiphanZSpinner"
+                                   Value="0"
+                                   Minimum="-2.0"
+                                   Maximum="2.0"
+                                   Increment="0.00000001"
+                                   ValueChanged="SanginiphanZSpinner_OnValueChanged"
+                    />
+                </StackPanel>
+                
+                <StackPanel x:Name="PangontrolLerp" Margin="20" Spacing="5">
+                    <TextBlock x:Name="MandelbrotToJuliaLerp" Text="Mandelbrot to Julia" />
+                    <Slider x:Name="MandelbrotToJuliaLerpZSlider"
+                        Minimum="0"
+                        TickFrequency="0.00000001"
+                        IsSnapToTickEnabled="True"
+                        Maximum="1"
+                        Value="0"
+                        ValueChanged="MandelbrotToJuliaLerpZSlider_OnValueChanged" />
+                </StackPanel>
+                
+                <StackPanel x:Name="PangontrolC" Margin="20" Spacing="5">
+                    <TextBlock x:Name="SangiphanC" Text="SangiphanC: 0" />
+                    <NumericUpDown Name="SangiphanCSpinner"
+                                   Value="0.24"
+                                   Minimum="-2.0"
+                                   Maximum="2.0"
+                                   Increment="0.00000001"
+                                   ValueChanged="SangiphanCSpinner_OnValueChanged" />
+
+                    <TextBlock x:Name="SanginiphanC" Text="SanginiphanC: 0" />
+                    <NumericUpDown Name="SanginiphanCSpinner"
+                                   Value="0.56"
+                                   Minimum="-2.0"
+                                   Maximum="2.0"
+                                   Increment="0.00000001"
+                                   ValueChanged="SanginiphanCSpinner_OnValueChanged" />
+                </StackPanel>
 
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
                 <Slider x:Name="PagkaduolSlider"
