@@ -155,6 +155,7 @@
                     <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/>
                     <ComboBoxItem Content="Eslayde" Tag="Hinge" />
                     <ComboBoxItem Content="Patagtanos" Tag="ReLU" />
+                    <ComboBoxItem Content="Pagkaminghamlusngo" Tag="Mingham" />
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />

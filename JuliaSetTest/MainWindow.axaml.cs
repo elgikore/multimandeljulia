@@ -626,6 +626,12 @@ public partial class MainWindow : Window
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float ReLU(float zRe, float zIm, float cRe, float cIm) => MathF.Max(0, zRe * zRe - zIm * zIm);
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float MinghamDistortion(float zRe, float zIm, float cRe, float cIm) => 
+            // Produces way cooler graphs when you invert the original Hamming Distortion formula
+            // Need to crank up the escape criteria coefficient tho and slide the transendation slider a bit to see it
+            Convert.ToInt32(Math.Abs(zRe - cRe) < 0.001f) + Convert.ToInt32(Math.Abs(zIm - cIm) < 0.001f);
 
         // Some TODO: Canberry Distance (need c and z), Zeta Function
     }
@@ -645,6 +651,7 @@ public partial class MainWindow : Window
         { "KL", EscapeCriteria.KLDivergence },
         { "Hinge", EscapeCriteria.HingeLoss },
         { "ReLU", EscapeCriteria.ReLU },
+        { "Mingham", EscapeCriteria.MinghamDistortion },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
