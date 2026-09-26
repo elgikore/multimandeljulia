@@ -39,11 +39,10 @@ public partial class MainWindow : Window
     ];
 
     private const uint EscapeColor = ((uint)255 << 24) | ((uint)11 << 16) | ((uint)9 << 8) | 3;
-
-    private static bool _isMandelbrot = true;
-    private const int Mandelbrot = 0;
-    private const int Julia = 1;
-    private static float _lastLerpValue = Mandelbrot;
+    
+    private static float _lastLerpValue = 0; // Mandelbrot
+    private const float MandelbrotCenterX = -0.75f;
+    private const float JuliaCenterX = 0.0f;
     
     public MainWindow()
     {
@@ -51,10 +50,9 @@ public partial class MainWindow : Window
 
         MyImageControl.Source = _bitmap;
 
-        PangontrolZ.IsVisible = _isMandelbrot;
-        PangontrolC.IsVisible = !_isMandelbrot;
-        PainsimaXSpinner.Value = (_isMandelbrot) ? -0.75m : 0m;
-        PangontrolLerp.IsVisible = !_isMandelbrot;
+        PangontrolZ.IsVisible = true;
+        PangontrolC.IsVisible = false;
+        PainsimaXSpinner.Value = (decimal)MandelbrotCenterX;
         
         MultiMandelJulia((float)PainsimaXSpinner.Value!, 
             (float)PainsimaYSpinner.Value!,
@@ -204,7 +202,6 @@ public partial class MainWindow : Window
     {
         float newVal = (float)e.NewValue!;
         SangiphanC.Text = $"SangiphanC: {newVal}";
-        _lastLerpValue = Julia;
         
         MultiMandelJulia(
             (float)PainsimaXSpinner.Value!, 
@@ -229,7 +226,6 @@ public partial class MainWindow : Window
     {
         float newVal = (float)e.NewValue!;
         SanginiphanC.Text = $"SanginiphanC: {newVal}";
-        _lastLerpValue = Julia;
         
         MultiMandelJulia(
             (float) PainsimaXSpinner.Value!, 
@@ -495,43 +491,17 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
-    private void PaagiComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    private void PangadyasComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (PaagiComboBox?.SelectedItem is not ComboBoxItem selectedItem) return;
+        if (PangadyasComboBox?.SelectedItem is not ComboBoxItem selectedItem) return;
         
         string tag = selectedItem.Tag!.ToString()!;
-        PangontrolLerp.IsVisible = false;
 
         switch (tag)
         {
-            case "Mandelbrot":
-                _isMandelbrot = true;
-                PangontrolZ.IsVisible = _isMandelbrot;
-                PangontrolC.IsVisible = !_isMandelbrot;
-                _lastLerpValue = Mandelbrot;
-                
-                MultiMandelJulia(
-                    (float)PainsimaXSpinner.Value!, 
-                    (float)PainsimaYSpinner.Value!,
-                    (float)SangiphanZSpinner.Value!,
-                    (float)SanginiphanZSpinner.Value!,
-                    (float)SangiphanCSpinner.Value!, 
-                    (float)SanginiphanCSpinner.Value!, 
-                    (float)PakasASpinner.Value!,
-                    (float)PakasBSpinner.Value!,
-                    _lastLerpValue,
-                    MathF.Pow(10, (float)PagkaduolSlider.Value), 
-                    (int)KinalilukanSlider.Value,
-                    (float)GawasananSpinner.Value!,
-                    (float)PakasPanukdananSpinner.Value!,
-                    EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-                    (float)KalamdaganSlider.Value!);
-                break;
-            case "Julia":
-                _isMandelbrot = false;
-                PangontrolZ.IsVisible = _isMandelbrot;
-                PangontrolC.IsVisible = !_isMandelbrot;
-                _lastLerpValue = Julia;
+            case "Z":
+                PangontrolZ.IsVisible = true;
+                PangontrolC.IsVisible = false;
                 
                 MultiMandelJulia(
                     (float)PainsimaXSpinner.Value!, 
@@ -551,10 +521,8 @@ public partial class MainWindow : Window
                     (float)KalamdaganSlider.Value!);
                 break;
             default:
-                _isMandelbrot = false;
                 PangontrolZ.IsVisible = false;
-                PangontrolC.IsVisible = false;
-                PangontrolLerp.IsVisible = true;
+                PangontrolC.IsVisible = true;
                 
                 MultiMandelJulia(
                     (float)PainsimaXSpinner.Value!, 
@@ -575,7 +543,6 @@ public partial class MainWindow : Window
                 break;
         }
         
-        PainsimaXSpinner.Value = (_isMandelbrot) ? -0.75m : 0m;
         
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
@@ -684,7 +651,6 @@ public partial class MainWindow : Window
     {
         float newVal = (float)e.NewValue!;
         SangiphanZ.Text = $"SangiphanZ: {newVal}";
-        _lastLerpValue = Mandelbrot;
         
         MultiMandelJulia(
             (float)PainsimaXSpinner.Value!, 
@@ -709,7 +675,6 @@ public partial class MainWindow : Window
     {
         float newVal = (float)e.NewValue!;
         SanginiphanZ.Text = $"SanginiphanZ: {newVal}";
-        _lastLerpValue = Mandelbrot;
         
         MultiMandelJulia(
             (float)PainsimaXSpinner.Value!, 
@@ -733,6 +698,7 @@ public partial class MainWindow : Window
     private void MandelbrotToJuliaLerpZSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
         _lastLerpValue = (float)e.NewValue;
+        PainsimaXSpinner.Value = (decimal)Lerp(MandelbrotCenterX, JuliaCenterX, _lastLerpValue);
         
         MultiMandelJulia(
             (float) PainsimaXSpinner.Value!, 

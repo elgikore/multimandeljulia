@@ -26,12 +26,11 @@
                                Increment="0.00000001"
                                ValueChanged="PainsimaYSpinner_OnValueChanged" />
                 
-                <TextBlock x:Name="Paagi" Text="Paagi:"/>
-                <ComboBox Name="PaagiComboBox" SelectedIndex="0"
-                          SelectionChanged="PaagiComboBox_OnSelectionChanged">
-                    <ComboBoxItem Content="Mandelbroto" Tag="Mandelbrot"/>
-                    <ComboBoxItem Content="Julya" Tag="Julia"/>
-                    <ComboBoxItem Content="Mandeljulya" Tag="Mandeljulia"/>
+                <TextBlock x:Name="Pangadyas" Text="Pangadyas:"/>
+                <ComboBox Name="PangadyasComboBox" SelectedIndex="0"
+                          SelectionChanged="PangadyasComboBox_OnSelectionChanged">
+                    <ComboBoxItem Content="Z" Tag="Z"/>
+                    <ComboBoxItem Content="C" Tag="C"/>
                 </ComboBox>
                 
                 <StackPanel x:Name="PangontrolZ" Margin="20" Spacing="5">
@@ -54,17 +53,6 @@
                     />
                 </StackPanel>
                 
-                <StackPanel x:Name="PangontrolLerp" Margin="20" Spacing="5">
-                    <TextBlock x:Name="MandelbrotToJuliaLerp" Text="Mandelbrot to Julia" />
-                    <Slider x:Name="MandelbrotToJuliaLerpZSlider"
-                        Minimum="0"
-                        TickFrequency="0.00000001"
-                        IsSnapToTickEnabled="True"
-                        Maximum="1"
-                        Value="0"
-                        ValueChanged="MandelbrotToJuliaLerpZSlider_OnValueChanged" />
-                </StackPanel>
-                
                 <StackPanel x:Name="PangontrolC" Margin="20" Spacing="5">
                     <TextBlock x:Name="SangiphanC" Text="SangiphanC: 0" />
                     <NumericUpDown Name="SangiphanCSpinner"
@@ -82,6 +70,15 @@
                                    Increment="0.00000001"
                                    ValueChanged="SanginiphanCSpinner_OnValueChanged" />
                 </StackPanel>
+                
+                <TextBlock x:Name="MandelbrotToJuliaLerp" Text="Pagtabok (Mandelbrot to Julia)" />
+                <Slider x:Name="MandelbrotToJuliaLerpZSlider"
+                        Minimum="0"
+                        TickFrequency="0.00000001"
+                        IsSnapToTickEnabled="True"
+                        Maximum="1"
+                        Value="0"
+                        ValueChanged="MandelbrotToJuliaLerpZSlider_OnValueChanged" />
 
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
                 <Slider x:Name="PagkaduolSlider"
