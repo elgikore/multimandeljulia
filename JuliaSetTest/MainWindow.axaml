@@ -151,11 +151,19 @@
                     <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
                     <ComboBoxItem Content="Pilopiloihap" Tag="Factorial"/>
                     <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
-                    <ComboBoxItem Content="Entropi-gikankapares" Tag="BCE"/>
+                    <ComboBoxItem Content="Entropinggikankapares" Tag="BCE"/>
                     <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/>
                     <ComboBoxItem Content="Eslayde" Tag="Hinge" />
-                    <ComboBoxItem Content="Patagtanos" Tag="ReLU" />
                     <ComboBoxItem Content="Pagkaminghamlusngo" Tag="Mingham" />
+                    <ComboBoxItem Content="Aberayjihang Pagkaulahibuad" Tag="MSE" />
+                    <ComboBoxItem Content="Kanbera" Tag="Canberra" />
+                    <ComboBoxItem Content="Bine" Tag="Binet" />
+                    <ComboBoxItem Content="Kasangi-kaapil" Tag="IoU" />
+                    <ComboBoxItem Content="Pwason" Tag="Poisson" />
+                    <ComboBoxItem Content="Dise" Tag="Dice" />
+                    <ComboBoxItem Content="Hinaytanos" Tag="Softmax" />
+                    <ComboBoxItem Content="Pagkakontra" Tag="Contrastive" />
+                    <ComboBoxItem Content="Pagkadiamgid-saineko (kosain?)" Tag="SinecoDissimilarity" />
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />

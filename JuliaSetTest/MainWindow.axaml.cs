@@ -553,7 +553,7 @@ public partial class MainWindow : Window
         public static float EuclideanDist(float zRe, float zIm, float cRe, float cIm) => zRe * zRe + zIm * zIm;
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        // EuclideanDist = DeaneucliDist
+        // EuclideanDist = DeaneucliDist (DEE-an-NU-kli)
         public static float DeaneucliDist(float zRe, float zIm, float cRe, float cIm) => zRe * zRe - zIm * zIm;
         
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -620,20 +620,101 @@ public partial class MainWindow : Window
         
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-
         public static float HingeLoss(float zRe, float zIm, float cRe, float cIm) =>
             (MathF.Max(0, 1 - (cRe * zRe)) + MathF.Max(0, 1 - (cIm * zIm))) * 0.5f;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static float ReLU(float zRe, float zIm, float cRe, float cIm) => MathF.Max(0, zRe * zRe - zIm * zIm);
         
+        // Hamming = Mingham
+        // Produces way cooler graphs when you invert the original Hamming Distortion formula
+        // Need to crank up the escape criteria coefficient tho and slide the transendation slider a bit to see it
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static float MinghamDistortion(float zRe, float zIm, float cRe, float cIm) => 
-            // Produces way cooler graphs when you invert the original Hamming Distortion formula
-            // Need to crank up the escape criteria coefficient tho and slide the transendation slider a bit to see it
-            Convert.ToInt32(Math.Abs(zRe - cRe) < 0.001f) + Convert.ToInt32(Math.Abs(zIm - cIm) < 0.001f);
+            Convert.ToInt32(Math.Abs(zRe - cRe) < 0.001f) + Convert.ToInt32(Math.Abs(zIm - cIm) < 0.001f) + 1e-7f;
 
-        // Some TODO: Canberry Distance (need c and z), Zeta Function
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float CanberraDist(float zRe, float zIm, float cRe, float cIm) =>
+            (Math.Abs(zRe - cRe) / (Math.Abs(zRe) + MathF.Abs(cRe) + 0.000001f))
+            + (Math.Abs(zIm - cIm) / (Math.Abs(zIm) + MathF.Abs(cIm) + 0.000001f));
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float MSE(float zRe, float zIm, float cRe, float cIm) =>
+            ((cRe - zRe) * (cRe - zRe)) + ((cIm - zIm) * (cIm - zIm)) * 0.5f;
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float BinetFibonacci(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float phi = 1.618033988749895f; // Golden ratio
+            const float psiBase = 0.6180339887498948f; // Conjugate of golden ratio (negative is applied later)
+            const float invSqrt5 = 0.4472135954999579f;
+            float n = zRe * zRe - zIm * zIm; // Looks a lot cooler lol
+            
+            return (MathF.Pow(phi, n) - (-MathF.Pow(psiBase, n))) * invSqrt5;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float IoU(float zRe, float zIm, float cRe, float cIm)
+        {
+            float yAndYHat = (cRe * zRe) + (cIm * zIm);
+            float y = cRe + cIm;
+            float yHat = zRe + zIm;
+            
+            return 1 - (yAndYHat / (y + yHat - yAndYHat + 1e-7f));
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float PoissonLoss(float zRe, float zIm, float cRe, float cIm) => 
+            (zRe - (cRe * MathF.Log(Math.Abs(zRe) + 1e-7f))) 
+            + (zIm - (cIm * MathF.Log(Math.Abs(zIm)+ 1e-7f)));
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float DiceLoss(float zRe, float zIm, float cRe, float cIm) =>
+            1 - (((cRe * zRe) + (cIm * zIm) * 2) / (cRe + cIm + zRe + zIm + 1e-7f));
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float Softmax(float zRe, float zIm, float cRe, float cIm)
+        {
+            float sum = MathF.Exp(zRe) + MathF.Exp(zIm) + MathF.Exp(cRe) + MathF.Exp(cIm) + 1e-7f;
+
+            return (MathF.Exp(zRe) / sum) + (MathF.Exp(zIm) / sum) + (MathF.Exp(cRe) / sum) +  (MathF.Exp(cIm) / sum);
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float HuberLoss(float zRe, float zIm, float cRe, float cIm)
+        {
+            float lowercaseDelta = MathF.Abs(cRe - cIm);
+
+            return (HuberLossHelper(cRe, zRe, lowercaseDelta) 
+                    + HuberLossHelper(cIm, zIm, lowercaseDelta)) * 0.5f;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static float HuberLossHelper(float y, float yHat, float lowercaseDelta)
+        {
+            float difference = y - yHat;
+
+            return (MathF.Abs((difference)) <= lowercaseDelta)
+                ? 0.5f * difference * difference
+                : lowercaseDelta * MathF.Abs(difference) - (0.5f * lowercaseDelta * lowercaseDelta);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float ContrastiveLoss(float zRe, float zIm, float cRe, float cIm)
+        {
+            float distanceSquared = ((zRe - cRe) * (zRe - cRe)) + ((zIm - cIm) * (zIm - cIm));
+            float margin = MathF.Sqrt(cRe * cRe + zIm * cIm + 1e-7f); // Looks cool
+            
+            // Similar = closer (treat this coords. as embeddings)
+            float label = Convert.ToInt32(Math.Abs(MathF.Atan2(zIm, zRe) - MathF.Atan2(cIm, cRe)) < 0.01f);
+ 
+            return 0.5f * ((label * distanceSquared) + ((1 - label) * 
+                MathF.Pow(MathF.Max(0, margin - MathF.Sqrt(distanceSquared + 1e-7f)), 2)));
+        }
+        
+        // I guess forgetting to add Sqrt in denominator makes it more interesting than vanilla Cosine Similarity lol
+        // Cosine -> Sineco (Sai-neko or Sine-ko)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float SinecoDissimilarity(float zRe, float zIm, float cRe, float cIm) =>
+            ((zRe * cRe) + (zIm * cIm)) / ((zRe * zRe + zIm * zIm) * (cRe * cRe + cIm * cIm) + 1e-7f);
+
     }
 
     private static readonly Dictionary<string, Func<float, float, float, float, float>> EscapeCriteriaLookup = new()
@@ -650,8 +731,17 @@ public partial class MainWindow : Window
         { "BCE", EscapeCriteria.BCE },
         { "KL", EscapeCriteria.KLDivergence },
         { "Hinge", EscapeCriteria.HingeLoss },
-        { "ReLU", EscapeCriteria.ReLU },
         { "Mingham", EscapeCriteria.MinghamDistortion },
+        { "Canberra", EscapeCriteria.CanberraDist },
+        { "MSE", EscapeCriteria.MSE },
+        { "Binet", EscapeCriteria.BinetFibonacci },
+        { "IoU", EscapeCriteria.IoU },
+        { "Poisson", EscapeCriteria.PoissonLoss },
+        { "Dice", EscapeCriteria.DiceLoss },
+        { "Softmax", EscapeCriteria.Softmax },
+        { "Huber", EscapeCriteria.HuberLoss },
+        { "Contrastive", EscapeCriteria.ContrastiveLoss },
+        { "SinecoDissimilarity", EscapeCriteria.SinecoDissimilarity },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
