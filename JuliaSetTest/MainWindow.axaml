@@ -164,6 +164,7 @@
                     <ComboBoxItem Content="Hinaytanos" Tag="Softmax" />
                     <ComboBoxItem Content="Pagkakontra" Tag="Contrastive" />
                     <ComboBoxItem Content="Pagkadiamgid-saineko (kosain?)" Tag="SinecoDissimilarity" />
+                    <ComboBoxItem Content="Eskurbakomun" Tag="Logistic" />
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />

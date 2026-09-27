@@ -715,6 +715,18 @@ public partial class MainWindow : Window
         public static float SinecoDissimilarity(float zRe, float zIm, float cRe, float cIm) =>
             ((zRe * cRe) + (zIm * cIm)) / ((zRe * zRe + zIm * zIm) * (cRe * cRe + cIm * cIm) + 1e-7f);
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float Logistic(float zRe, float zIm, float cRe, float cIm)
+        {
+            float l = (zRe * zRe + zIm * zIm);
+            float k = (cRe * cRe + cIm * cIm);
+            float x = zRe * zIm - cRe * cIm;
+            float xMidpoint = x * 0.5f;
+
+            return l / (1 + MathF.Exp(-k * (x - xMidpoint)));
+        }
+            
+
     }
 
     private static readonly Dictionary<string, Func<float, float, float, float, float>> EscapeCriteriaLookup = new()
@@ -742,6 +754,7 @@ public partial class MainWindow : Window
         { "Huber", EscapeCriteria.HuberLoss },
         { "Contrastive", EscapeCriteria.ContrastiveLoss },
         { "SinecoDissimilarity", EscapeCriteria.SinecoDissimilarity },
+        { "Logistic", EscapeCriteria.Logistic },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
