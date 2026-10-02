@@ -725,8 +725,110 @@ public partial class MainWindow : Window
 
             return l / (1 + MathF.Exp(-k * (x - xMidpoint)));
         }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float BinetFibonacciComplete(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float phi = 1.618033988749895f; // Golden ratio
+            const float invSqrt5 = 0.4472135954999579f;
+            float n = zRe * zRe - zIm * zIm; // Looks a lot cooler lol
             
+            return (MathF.Pow(phi, n) - (MathF.Cos(MathF.PI * n) * MathF.Pow(phi, -n))) * invSqrt5;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float PadovanFormula(float zRe, float zIm, float cRe, float cIm)
+        {
+            // Basically same as Perrin but with custom coeff.
+            const float plasticRatio = 1.32471795724474602596f;
+            const float r = 0.8688369618327093018065699f;
+            const float lnR = -0.14059978716148092f;
+            const float atan2PositiveConjugate = 2.4377349322883166f;
+            const float atan2NegativeConjugate = -atan2PositiveConjugate;
+            const float ePowAtan2PositiveConjugate = 0.08735850045201976f;
+            const float ePowAtan2NegativeConjugate = 11.447082937844542f;
 
+            // ABC
+            float a = cRe * cRe + cIm * cIm;
+            float b = cRe * cRe - cIm * cIm;
+            float c = cRe * cIm + cIm * cRe;
+            
+            // Plastic ratio
+            // No Im
+            float firstTerm = MathF.Pow(plasticRatio, zRe + cRe);
+
+            // -0.66 + 0.56i
+            float rPow = MathF.Pow(r, zRe );
+            float secondTermExps = rPow * MathF.Pow(ePowAtan2PositiveConjugate, zIm);
+            float secondTermTrigo = (zIm * lnR) + (zRe * atan2PositiveConjugate);
+            
+            float secondTermRe = secondTermExps * MathF.Cos(secondTermTrigo);
+            float secondTermIm = secondTermExps * MathF.Sin(secondTermTrigo);
+            
+            // -0.66 - 0.56i
+            float thirdTermExps = rPow * MathF.Pow(ePowAtan2NegativeConjugate, zIm);
+            float thirdTermTrigo = (zIm * lnR) + (zRe * atan2NegativeConjugate);
+            
+            float thirdTermRe = thirdTermExps * MathF.Cos(thirdTermTrigo);
+            float thirdTermIm = thirdTermExps * MathF.Sin(thirdTermTrigo);
+            
+            // Sum total
+            float re = (a * firstTerm) + (b * secondTermRe) + (c * thirdTermRe);
+            float im = (b * secondTermIm) + (c * thirdTermIm);
+
+            return re * re + im * im; // Assume squared magnitude
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float PerrinFormula(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float plasticRatio = 1.32471795724474602596f;
+            const float r = 0.8688369618327093018065699f;
+            const float lnR = -0.14059978716148092f;
+            const float atan2PositiveConjugate = 2.4377349322883166f;
+            const float atan2NegativeConjugate = -atan2PositiveConjugate;
+            const float ePowAtan2PositiveConjugate = 0.08735850045201976f;
+            const float ePowAtan2NegativeConjugate = 11.447082937844542f;
+            
+            // Plastic ratio
+            // No Im
+            float firstTerm = MathF.Pow(plasticRatio, zRe + cRe);
+
+            // -0.66 + 0.56i
+            float rPow = MathF.Pow(r, zRe );
+            float secondTermExps = rPow * MathF.Pow(ePowAtan2PositiveConjugate, zIm);
+            float secondTermTrigo = (zIm * lnR) + (zRe * atan2PositiveConjugate);
+            
+            float secondTermRe = secondTermExps * MathF.Cos(secondTermTrigo);
+            float secondTermIm = secondTermExps * MathF.Sin(secondTermTrigo);
+            
+            // -0.66 - 0.56i
+            float thirdTermExps = rPow * MathF.Pow(ePowAtan2NegativeConjugate, zIm);
+            float thirdTermTrigo = (zIm * lnR) + (zRe * atan2NegativeConjugate);
+            
+            float thirdTermRe = thirdTermExps * MathF.Cos(thirdTermTrigo);
+            float thirdTermIm = thirdTermExps * MathF.Sin(thirdTermTrigo);
+            
+            // Sum total
+            float re = firstTerm + secondTermRe + thirdTermRe;
+            float im = secondTermIm + thirdTermIm;
+
+            return re * re + im * im; // Assume squared magnitude
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float PellFormula(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float silverRatio = 2.414213562373095f; // 1 + sqrt(2)
+            const float silverRatioAbsComplement = 0.4142135623730950f; // |1 - sqrt(2)|
+            const float inv2Sqrt2 = 0.3535533905932738f; // 1 / (2 * sqrt(2))
+            float n = zRe * zRe - zIm * zIm; // Looks a lot cooler lol
+            
+            // Need cos because it glitches when plotted since it produces complex numbers
+            // Only use the real part, similar to Binet full form
+            return (MathF.Pow(silverRatio, n) - (MathF.Cos(MathF.PI * n) 
+                * MathF.Pow(silverRatioAbsComplement, n))) * inv2Sqrt2;
+        }
     }
 
     private static readonly Dictionary<string, Func<float, float, float, float, float>> EscapeCriteriaLookup = new()
@@ -755,6 +857,10 @@ public partial class MainWindow : Window
         { "Contrastive", EscapeCriteria.ContrastiveLoss },
         { "SinecoDissimilarity", EscapeCriteria.SinecoDissimilarity },
         { "Logistic", EscapeCriteria.Logistic },
+        { "BinetComplete", EscapeCriteria.BinetFibonacciComplete },
+        { "Padovan", EscapeCriteria.PadovanFormula },
+        { "Perrin", EscapeCriteria.PerrinFormula },
+        { "Pell", EscapeCriteria.PellFormula },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
