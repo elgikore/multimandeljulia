@@ -168,6 +168,10 @@
                     <ComboBoxItem Content="Padoban" Tag="Padovan" />
                     <ComboBoxItem Content="Pehan" Tag="Perrin" />
                     <ComboBoxItem Content="Pel" Tag="Pell" />
+                    <ComboBoxItem Content="Rastrijin" Tag="Rastrigin" />
+                    <ComboBoxItem Content="Kriwanke" Tag="Griewank" />
+                    <ComboBoxItem Content="Kriwanke (Dihamis)" Tag="RoughGriewank" />
+                    <ComboBoxItem Content="Gatawgatawnon" Tag="Eggholder" />
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />

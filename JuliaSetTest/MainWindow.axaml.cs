@@ -829,6 +829,67 @@ public partial class MainWindow : Window
             return (MathF.Pow(silverRatio, n) - (MathF.Cos(MathF.PI * n) 
                 * MathF.Pow(silverRatioAbsComplement, n))) * inv2Sqrt2;
         }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float RastriginFunction(float zRe, float zIm, float cRe, float cIm)
+        {
+            const int a = 10;
+            const int n = 4; // only 4 vars.
+            const float twoPi = MathF.PI * 2;
+            
+            return (a * n) + ((zRe * zRe) - (a * MathF.Cos(twoPi * zRe)))
+                + ((zIm * zIm) - (a * MathF.Cos(twoPi * zIm)))
+                + ((cRe * cRe) - (a * MathF.Cos(twoPi * cRe)))
+                + ((cIm * cIm) - (a * MathF.Cos(twoPi * cIm)));
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float GriewankFunction(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float oneFourThousandth = 0.00025f; // 1/4000
+            const float invSqrt1 = 1;
+            const float invSqrt2 = 0.7071067811865475f;
+            const float invSqrt3 = 0.5773502691896258f;
+            const float invSqrt4 = 0.5f; 
+            
+            float sumPart = zRe * zRe + zIm * zIm + cRe * cRe + cIm * cIm;
+            float productPart = MathF.Cos(zRe * invSqrt1) * MathF.Cos(zIm * invSqrt2) 
+                * MathF.Cos(cRe * invSqrt3) * MathF.Cos(cIm * invSqrt4);
+            
+            
+            return 1 + (oneFourThousandth * sumPart) - productPart;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float RoughGriewankFunction(float zRe, float zIm, float cRe, float cIm)
+        {
+            const float oneFourThousandth = 0.00025f; // 1/4000
+            const float inv2Sqrt1 = 0.5f;
+            const float inv2Sqrt2 = 0.3535533905932738f;
+            const float inv2Sqrt3 = 0.2886751345948129f;
+            const float inv2Sqrt4 = 0.25f; 
+            
+            float sumPart = zRe * zRe + zIm * zIm + cRe * cRe + cIm * cIm;
+            float productPart = (MathF.Abs(MathF.Cos(zRe * inv2Sqrt1)) - MathF.Abs(MathF.Sin(zRe * inv2Sqrt1)))
+                + (MathF.Abs(MathF.Cos(zIm * inv2Sqrt2)) - MathF.Abs(MathF.Sin(zIm * inv2Sqrt2)))
+                + (MathF.Abs(MathF.Cos(cRe * inv2Sqrt3)) - MathF.Abs(MathF.Sin(cRe * inv2Sqrt3)))
+                + (MathF.Abs(MathF.Cos(cIm * inv2Sqrt4)) - MathF.Abs(MathF.Sin(cIm * inv2Sqrt4)));
+            
+            
+            return 1 + (oneFourThousandth * sumPart) - productPart;
+        }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float EggholderFunction(float zRe, float zIm, float cRe, float cIm)
+        {
+            // More interesting than x^2 + y^2
+            float x = zRe * zRe - zIm * zIm;
+            float y = cRe * cRe - cIm * cIm;
+            float firstSine = MathF.Sin(MathF.Sqrt(MathF.Abs((x * 0.5f) + y + 47)));
+            float secondSine = MathF.Sin(MathF.Sqrt(MathF.Abs(x - (y + 47))));
+            
+            return -((y + 47) * firstSine) - (x * secondSine);
+        }
     }
 
     private static readonly Dictionary<string, Func<float, float, float, float, float>> EscapeCriteriaLookup = new()
@@ -861,6 +922,10 @@ public partial class MainWindow : Window
         { "Padovan", EscapeCriteria.PadovanFormula },
         { "Perrin", EscapeCriteria.PerrinFormula },
         { "Pell", EscapeCriteria.PellFormula },
+        { "Rastrigin", EscapeCriteria.RastriginFunction },
+        { "Griewank", EscapeCriteria.GriewankFunction },
+        { "RoughGriewank", EscapeCriteria.RoughGriewankFunction },
+        { "Eggholder", EscapeCriteria.EggholderFunction },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
