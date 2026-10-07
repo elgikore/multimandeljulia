@@ -172,6 +172,7 @@
                     <ComboBoxItem Content="Kriwanke" Tag="Griewank" />
                     <ComboBoxItem Content="Kriwanke (Dihamis)" Tag="RoughGriewank" />
                     <ComboBoxItem Content="Gatawgatawnon" Tag="Eggholder" />
+                    <ComboBoxItem Content="Yuklijano (Z to C)" Tag="EuclideanZtoC"/>
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />
@@ -187,6 +188,8 @@
         <Image Grid.Column="1" x:Name="MyImageControl"
                Width="640"
                Height="640"
-               RenderOptions.BitmapInterpolationMode="None" />
+               RenderOptions.BitmapInterpolationMode="None"
+               IsHitTestVisible="True"
+               PointerPressed="MyImageControl_OnPointerPressed"/>
     </Grid>
 </Window>

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -67,6 +69,27 @@ public partial class MainWindow : Window
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static float Lerp(float a, float b, float t) => a + (b - a) * t;
+
+    private record FractalContext(
+        float OffsetX = 0, 
+        float OffsetY = 0, 
+        float ZInitRe = 0,
+        float ZInitIm = 0,
+        float CInitRe = 0, 
+        float CInitIm = 0,
+        float Alpha = 1,
+        float Beta = 1,
+        float MandelJuliaLerp = 0,
+        float Zoom = 1.0f, 
+        int MaxIterations = 100,
+        float EscapeThreshold = 4.0f,
+        float CriteriaCoeff = 1,
+        Func<float, float, float, float, float>? Criteria = null,
+        float GammaCorrection = 1,
+        bool IsEscapeConditionalFlipped = false
+        
+        // Exponents later will be made
+    );
     
     private unsafe void MultiMandelJulia(
         float offsetX, 
@@ -100,6 +123,8 @@ public partial class MainWindow : Window
 
         int height = (int)_bitmap.Size.Height;
         int width  = (int)_bitmap.Size.Width;
+        float invHeight = 1f / height;
+        float invWidth = 1f / width;
 
         using var buffer = _bitmap.Lock();
         uint* ptr = (uint*)buffer.Address;
@@ -107,11 +132,11 @@ public partial class MainWindow : Window
         
         Parallel.For((long)0, height, py =>
         {
-            float im = ymin + ((float)py / height) * (ymax - ymin);
+            float im = ymin + (py * invHeight) * (ymax - ymin);
 
             for (int px = 0; px < width; px++)
             {
-                float re = xmin + ((float)px / width) * (xmax - xmin);
+                float re = xmin + (px * invWidth) * (xmax - xmin);
                 
                 float zRe = Lerp(zInitRe, re, mandelJuliaLerp);
                 float zIm = Lerp(zInitIm, im, mandelJuliaLerp);
@@ -890,6 +915,10 @@ public partial class MainWindow : Window
             
             return -((y + 47) * firstSine) - (x * secondSine);
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static float EuclideanDistZtoC(float zRe, float zIm, float cRe, float cIm) =>
+            (zRe * cRe * zRe * cRe) + (zIm * cIm * zIm * cIm);
     }
 
     private static readonly Dictionary<string, Func<float, float, float, float, float>> EscapeCriteriaLookup = new()
@@ -926,6 +955,7 @@ public partial class MainWindow : Window
         { "Griewank", EscapeCriteria.GriewankFunction },
         { "RoughGriewank", EscapeCriteria.RoughGriewankFunction },
         { "Eggholder", EscapeCriteria.EggholderFunction },
+        { "EuclideanZtoC", EscapeCriteria.EuclideanDistZtoC },
     };
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
@@ -998,5 +1028,60 @@ public partial class MainWindow : Window
             EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
             (float)KalamdaganSlider.Value!);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+
+    private static float _lastCRe;
+    private static float _lastCIm;
+    private static float _lastZInitRe;
+    private static float _lastZInitIm;
+
+    private void MyImageControl_OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var control = sender as Control;
+
+        var (viewportX, viewportY) = e.GetPosition(control);
+        viewportX /= control!.Bounds.Width;
+        viewportY /= control!.Bounds.Height;
+
+        var width = ResolusyongNaturalSpinner.Value!;
+        var height = ResolusyongNaturalSpinner.Value!;
+
+        float actualX = (float)(viewportX * (double)width);
+        float actualY = (float)(viewportY * (double)height);
+
+        float exponent = (float)PagkaduolSlider.Value;
+        float centerX =  0.0f + (float)PainsimaXSpinner.Value!; 
+        float centerY =  0.0f - (float)PainsimaYSpinner.Value!;
+
+        float halfWidth  = (2.5f / MathF.Pow(10, exponent)) * 0.5f;
+        float halfHeight = (2.5f / MathF.Pow(10, exponent)) * 0.5f;
+
+        float xmin = centerX - halfWidth;
+        float xmax = centerX + halfWidth;
+        float ymin = centerY - halfHeight;
+        float ymax = centerY + halfHeight;
+        
+        float invHeight = (float)(1m / height);
+        float invWidth = (float)(1m / width);
+        
+        float im = ymin + (actualY * invHeight) * (ymax - ymin);
+        float re = xmin + (actualX * invWidth) * (xmax - xmin);
+        
+        // at 0 = Set C
+        // at 1 = Freeze C
+        _lastCRe = Lerp(re, _lastCRe, _lastLerpValue);
+        _lastCIm = Lerp(im, _lastCIm, _lastLerpValue);
+
+        // at 0 = Freeze Z_init 
+        // at 1 = Set Z_init
+        _lastZInitRe = Lerp(_lastZInitRe, re, _lastLerpValue);
+        _lastZInitIm = Lerp(_lastZInitIm, im, _lastLerpValue);
+        
+        SangiphanCSpinner.Value = (decimal)_lastCRe;
+        SanginiphanCSpinner.Value = (decimal)_lastCIm;
+        SangiphanZSpinner.Value = (decimal)_lastZInitRe;
+        SanginiphanZSpinner.Value = (decimal)_lastZInitIm;
+        
     }
 }
