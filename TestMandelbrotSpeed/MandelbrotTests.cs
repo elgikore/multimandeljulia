@@ -357,7 +357,7 @@ public class MandelbrotTests
                     var completedMask = Vector128.LessThanOrEqual(magSquared, bailoutScalar);
                     
                     if (completedMask == Vector128<float>.Zero) break;
-
+                    
                     // Bitwise AND so that we only update the elements that need it 
                     iterationVector += oneScalar & completedMask.AsInt32();
                     
