@@ -1,0 +1,12 @@
+﻿using BenchmarkDotNet;
+using BenchmarkDotNet.Running;
+
+namespace TestMandelbrotSpeed;
+
+class Program
+{
+    static void Main(string[] args)
+    {
+        BenchmarkRunner.Run<MandelbrotTests>();
+    }
+}
