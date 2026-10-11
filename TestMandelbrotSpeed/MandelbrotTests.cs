@@ -143,7 +143,7 @@ public class MandelbrotTests
     }
     
     [Benchmark]
-    public unsafe void MandelbrotSomePrecalculatedWithFma()
+    public unsafe void MandelbrotWithFmaSomePrecalculated()
     {
         float centerX =  0.0f + _offsetX; 
         float centerY =  0.0f - _offsetY;
@@ -278,6 +278,102 @@ public class MandelbrotTests
                     // Actual calc.
                     var zReNext = (zRe * zRe) - (zIm * zIm) + cRe;
                     zIm = twoScalar * zRe * zIm + cIm;
+                    zRe = zReNext;
+                }
+                
+                fixed (int* buffer = _iterationBuffer)
+                {
+                    int stride = _size; // Assume this is the stride as we are doing an iteration buffer
+                    int rowIdxOffset = (int)py * stride + px;
+                    
+                    buffer[rowIdxOffset] = iterationVector.GetElement(0);
+                    buffer[rowIdxOffset + 1] = iterationVector.GetElement(1);
+                    buffer[rowIdxOffset + 2] = iterationVector.GetElement(2);
+                    buffer[rowIdxOffset + 3] = iterationVector.GetElement(3);
+                }
+            }
+        });
+    }
+    
+    [Benchmark]
+    public unsafe void MandelbrotVectorizedWithFmaSomePrecalculated()
+    {
+        float centerX =  0.0f + _offsetX; 
+        float centerY =  0.0f - _offsetY;
+
+        float halfWidth  = (2.5f / MathF.Pow(10, _zoom)) * 0.5f;
+        float halfHeight = (2.5f / MathF.Pow(10, _zoom)) * 0.5f;
+
+        float xMin = centerX - halfWidth;
+        float xMax = centerX + halfWidth;
+        float yMin = centerY - halfHeight;
+        float yMax = centerY + halfHeight;
+        
+        int height = _size;
+        int width = _size;
+        
+        // Precalculate
+        float invHeight = 1f / height;
+        float invWidth = 1f / width;
+        
+        // Only create necessary vectors for the hot loop
+        // (py * invHeight) * yDelta -> py * invHeightTimesYDelta (by simplification)
+        var bailoutScalar = Vector128.Create(4f);
+        var oneScalar = Vector128<int>.One; // For iterations
+        var twoScalar = Vector128.Create(2f); // For zIm update
+        var yMinScalar = Vector128.Create(yMin);
+        var xMinScalar = Vector128.Create(yMax);
+        var invHeightTimesYDelta = Vector128.Create(invHeight * (yMax - yMin));
+        var invWidthTimesXDelta = Vector128.Create(invWidth * (xMax - xMin));
+        
+        // Only use FMA in hot loop
+        Parallel.For(0L, height, py =>
+        {
+            var pyScalar = Vector128.Create((float)py);
+            
+            // (py * invHeightTimesYDelta) + yMin
+            var im = Vector128.FusedMultiplyAdd(pyScalar, invHeightTimesYDelta, yMinScalar);
+
+            // Assume resolutions are:
+            // 144 (Fast Res.), 256 (Default), 512 (2x), 640 (HQ), 1024 (4x) 
+            // Since Vector128<float>.Count is 4 and all resolutions are divisible by 4, no need for edge case loop
+            for (int px = 0; px < width; px += Vector128<float>.Count)
+            {
+                var pxScalar = Vector128.Create((float)px);
+                
+                // (px * invWidthTimesXDelta) + xMin
+                var re = Vector128.FusedMultiplyAdd(pxScalar, invWidthTimesXDelta, xMinScalar);
+
+                var zRe = Vector128<float>.Zero;
+                var zIm = Vector128<float>.Zero;
+                var cRe = re;
+                var cIm = im;
+                var iterationVector = Vector128<int>.Zero;
+
+                for (int i = 0; i < MaxIterations; i++)
+                {
+                    // zRe * zRe + zIm * zIm -> (zRe * zRe) + C [where C = zIm * zIm]
+                    var magSquared = Vector128.FusedMultiplyAdd(zRe, zRe,  zIm * zIm); 
+                    var completedMask = Vector128.LessThanOrEqual(magSquared, bailoutScalar);
+                    
+                    if (completedMask == Vector128<float>.Zero) break;
+
+                    // Bitwise AND so that we only update the elements that need it 
+                    iterationVector += oneScalar & completedMask.AsInt32();
+                    
+                    // Actual calc.
+                    // zReNext:
+                    // (zRe * zRe) - (zIm * zIm) + cRe ->
+                    // (zRe * zRe) + (-zIm * zIm) + cRe ->
+                    // (zRe * zRe) + FMA(-zIm, zIm, cRe) ->
+                    // FMA(zRe, zRe, FMA(-zIm, zIm, cRe))
+                    
+                    // zIm:
+                    // 2.0f * zRe * zIm + cIm -> FMA(2.0f * zRe, zIm, cIm)
+                    var zReNext = Vector128.FusedMultiplyAdd(zRe, zRe,
+                        Vector128.FusedMultiplyAdd(-zIm, zIm, cRe));
+
+                    zIm = Vector128.FusedMultiplyAdd(twoScalar * zRe, zIm, cIm);
                     zRe = zReNext;
                 }
                 
