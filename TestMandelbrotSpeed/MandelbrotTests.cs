@@ -8,6 +8,9 @@ namespace TestMandelbrotSpeed;
 [RankColumn]
 public class MandelbrotTests
 {
+    // Micro-optimizations does matter in this case because the escape time algo. has a worst-time complexity
+    // of O(W * H * MaxIterations) (cubic-like complexity), assuming all of them reach MaxIterations completely
+    
     private float _offsetX;
     private float _offsetY;
     private float _zoom;
@@ -55,7 +58,7 @@ public class MandelbrotTests
 
             for (int px = 0; px < width; px++)
             {
-                float re = xMin + ((float)px * width) * (xMax - xMin);
+                float re = xMin + ((float)px / width) * (xMax - xMin);
 
                 float zRe = 0;
                 float zIm = 0;
@@ -99,18 +102,20 @@ public class MandelbrotTests
         int width = _size;
         
         // Precalculate
-        int invHeight = 1 / height;
-        int invWidth = 1 / width;
-        float yDelta = yMax - yMin;
-        float xDelta = xMax - xMin;
+        float invHeight = 1f / height;
+        float invWidth = 1f / width;
+        
+        // (py * invHeight) * yDelta -> py * invHeightTimesYDelta (by simplification)
+        float invHeightTimesYDelta = invHeight * (yMax - yMin);
+        float invWidthTimesXDelta = invWidth * (xMax - xMin);
         
         Parallel.For((long)0, height, py =>
         {
-            float im = yMin + (py * invHeight) * yDelta;
+            float im = yMin + (py * invHeightTimesYDelta);
 
             for (int px = 0; px < width; px++)
             {
-                float re = xMin + (px * invWidth) * xDelta;
+                float re = xMin + (px * invWidthTimesXDelta);
 
                 float zRe = 0;
                 float zIm = 0;
