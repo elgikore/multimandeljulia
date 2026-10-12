@@ -327,3 +327,5 @@ history/
 *.msp
 # JetBrains Rider
 *.sln.iml
+
+.bdn/
