@@ -238,8 +238,13 @@ public class Atan2Tests
         
         // Prevent division by zero
         // Since we never hit zero because of epsilon, no need to handle x == 0 cases -- speed tradeoff
+        // Need speed than precision because it gets evaluated hundreds to thousands of times in the hot loop
+        // And plus at zoom 10-6, the "epsilon errors" just blend in the float noise anyway
         var handledX = Vector128.ConditionalSelect(
-            Vector128.Equals(x, zero), divisionByZeroProtection, x);
+            Vector128.Equals(x, zero), 
+            divisionByZeroProtection, 
+            x
+        );
         
         var baseAtan = ManualAtanAggressiveOptimization(y / handledX);
 
