@@ -246,24 +246,24 @@ public class Atan2Tests
             x
         );
         
-        var baseAtan = ManualAtanAggressiveOptimization(y / handledX);
+        var vanillaAtan = ManualAtanAggressiveOptimization(y / handledX);
 
         // Use original x for handling so that it would be at least a bit more correct
         // 2nd quadrant handling
-        baseAtan = Vector128.ConditionalSelect(
+        vanillaAtan = Vector128.ConditionalSelect(
             Vector128.LessThan(x, zero) & Vector128.GreaterThanOrEqual(y, zero),
-            baseAtan + pi,
-            baseAtan // 4th quadrant
+            vanillaAtan + pi,
+            vanillaAtan // 4th quadrant
         );
         
         // 3rd quadrant handling
-        baseAtan = Vector128.ConditionalSelect(
+        vanillaAtan = Vector128.ConditionalSelect(
             Vector128.LessThan(x, zero) & Vector128.LessThan(y, zero),
-            baseAtan - pi,
-            baseAtan // 1st quadrant
+            vanillaAtan - pi,
+            vanillaAtan // 1st quadrant
         );
 
-        return baseAtan;
+        return vanillaAtan;
     }
     
     [Benchmark(Baseline = true)]
