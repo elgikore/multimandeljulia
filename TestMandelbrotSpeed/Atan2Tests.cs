@@ -13,7 +13,6 @@ public class Atan2Tests
     private int _size;
 
     private float[]? _valueBuffer;
-    private float[]? _resultBuffer;
     private Vector128<float>[]? _valueVectorBuffer;
     private Vector128<float>[]? _resultVectorBuffer;
     
@@ -25,7 +24,6 @@ public class Atan2Tests
         _size = 640 * 640;
 
         _valueBuffer = new float[_size];
-        _resultBuffer = new float[_size];
         _valueVectorBuffer = new Vector128<float>[_size / Vector128<float>.Count];
         _resultVectorBuffer = new Vector128<float>[_size / Vector128<float>.Count];
         
@@ -51,122 +49,9 @@ public class Atan2Tests
     public void Cleanup()
     {
         _valueBuffer = null;
-        _resultBuffer = null;
         _valueVectorBuffer = null;
         _resultVectorBuffer = null;
     }
-    
-    
-    [Benchmark(Baseline = true)]
-    public void MathFAtan()
-    {
-        for (int i = 0; i < _resultBuffer!.Length; i++)
-        {
-            _resultBuffer![i] = MathF.Atan(_valueBuffer![i]);
-        }
-    }
-    
-    [Benchmark]
-    public void MathFVectorAtan()
-    {
-        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
-        {
-            var valueVec = _valueVectorBuffer![i];
-            
-            _resultVectorBuffer![i] = Vector128.Create(
-                MathF.Atan(valueVec.GetElement(0)),
-                MathF.Atan(valueVec.GetElement(1)),
-                MathF.Atan(valueVec.GetElement(2)),
-                MathF.Atan(valueVec.GetElement(3))
-            );
-        }
-    }
-    
-    /*
-     * From lolremez:
-     * // Degree 12 approximation of f(x) = atan(x)
-       // on interval [ -1, 1 ]
-       // p(x)=(((((((((((-2.3619969e-13*x-1.1719135e-2)*x+6.3198095e-13)*x+5.2647351e-2)*x-6.2509808e-13)*x-1.1642648
-       e-1)*x+2.7981891e-13)*x+1.9354038e-1)*x-5.5273567e-14)*x-3.3262283e-1)*x+3.8637871e-15)*x+9.9997722e-1)*
-       x-4.174095e-17
-       // Estimated max error: 1.6623601e-6
-     * float f(float x)
-       {
-           float u = -2.3619968e-13f;
-           
-           u = u * x + -0.011719136f;
-           u = u * x + 6.3198096e-13f;
-           u = u * x + 0.052647352f;
-           u = u * x + -6.2509806e-13f;
-           u = u * x + -0.11642648f;
-           u = u * x + 2.7981892e-13f;
-           u = u * x + 0.19354038f;
-           u = u * x + -5.5273569e-14f;
-           u = u * x + -0.33262283f;
-           u = u * x + 3.863787e-15f;
-           u = u * x + 0.99997723f;
-           return u * x + -4.174095e-17f;
-       }
-     * 
-     */
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Vector128<float> ManualAtan(Vector128<float> value)
-    {
-        // Coeffs.
-        var deg12 = Vector128.Create(-2.3619968e-13f);
-        var deg11 = Vector128.Create(-0.011719136f);
-        var deg10 = Vector128.Create(6.3198096e-13f);
-        var deg9 = Vector128.Create(0.052647352f);
-        var deg8 = Vector128.Create(-6.2509806e-13f);
-        var deg7 = Vector128.Create(-0.11642648f);
-        var deg6 = Vector128.Create(2.7981892e-13f);
-        var deg5 = Vector128.Create(0.19354038f);
-        var deg4 = Vector128.Create(-5.5273569e-14f);
-        var deg3 = Vector128.Create(-0.33262283f);
-        var deg2 = Vector128.Create(3.863787e-15f);
-        var deg1 = Vector128.Create(0.99997723f);
-        var deg0 = Vector128.Create(-4.174095e-17f);
-        var one = Vector128<float>.One;
-        var halfPi = Vector128.Create(MathF.PI * 0.5f);
-        
-        // Anything other than [-1, 1] would be used the reciprocal identity
-        // atan(x) + atan(1/x) = pi/2
-        // Basically:
-        // \atan(x) = Signum(value) * pi/2 - atan(1 / value)
-        // this works because as numbers are > 1 or < 1, the denominator naturally pulls them to 0 i.e. x = 2 ->
-        // 1 / 2 = 0.5 making it inside the approximated polynomial
-        var absValue = Vector128.Abs(value);
-        var needsReciprocal = Vector128.GreaterThan(absValue, one);
-        
-        // If needsReciprocal is true, use 1/x, else keep x
-        var theta = Vector128.ConditionalSelect(
-            needsReciprocal, 
-            Vector128.Divide(one, value), 
-            value
-        );
-        
-        var approxResult = Vector128.FusedMultiplyAdd(deg12, theta, deg11);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg10);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg9);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg8);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg7);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg6);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg5);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg4);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg3);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg2);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg1);
-        approxResult = Vector128.FusedMultiplyAdd(approxResult, theta, deg0);
-        
-        var signedHalfPi = Vector128.CopySign(halfPi, value);
-
-        return Vector128.ConditionalSelect(
-            needsReciprocal, 
-            signedHalfPi - approxResult, // Signum(value) * pi/2 - [result of atan(1 / value)]
-            approxResult // atan(value) (not a reciprocal)
-            );
-    }
-    
     
     /*
         From lolremez:
@@ -233,19 +118,18 @@ public class Atan2Tests
         var one = Vector128<float>.One;
         var halfPi = Vector128.Create(MathF.PI * 0.5f);
         
-        // Anything other than [-1, 1] would be used the reciprocal identity
+        // Anything other than [-1, 1] would utilize the reciprocal identity
         // atan(x) + atan(1/x) = pi/2
         // Basically:
         // \atan(x) = Signum(value) * pi/2 - atan(1 / value)
         // this works because as numbers are > 1 or < 1, the denominator naturally pulls them to 0 i.e. x = 2 ->
         // 1 / 2 = 0.5 making it inside the approximated polynomial
-        var absValue = Vector128.Abs(value);
-        var needsReciprocal = Vector128.GreaterThan(absValue, one);
+        var needsReciprocal = Vector128.GreaterThan(Vector128.Abs(value), one);
         
         // If needsReciprocal is true, use 1/x, else keep x
         var theta = Vector128.ConditionalSelect(
             needsReciprocal, 
-            Vector128.Divide(one, value), 
+            one / value, 
             value
         );
         
@@ -288,6 +172,7 @@ public class Atan2Tests
     //     }
     // }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector128<float> ManualAtan2(Vector128<float> y, Vector128<float> x)
     {
         // Constants
@@ -304,10 +189,10 @@ public class Atan2Tests
         var signY = Vector128.CopySign(one, y);
         
         // Prevent division by zero
-        var handeledX = Vector128.ConditionalSelect(
+        var handledX = Vector128.ConditionalSelect(
             Vector128.Equals(x, zero), divisionByZeroProtection, x);
         
-        var baseAtan = ManualAtanAggressiveOptimization(y / handeledX);
+        var baseAtan = ManualAtanAggressiveOptimization(y / handledX);
         
         // else if (signX == -1) { return baseAtan += (signY >= 0) ? PI : -PI; }
         var negativeXResult = Vector128.ConditionalSelect(
@@ -343,31 +228,54 @@ public class Atan2Tests
         return Vector128.ConditionalSelect(bothZero, zero, result);
     }
     
-    
-    [Benchmark]
-    public void ManualVectorizeAtan()
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Vector128<float> ManualAtan2BareMinimum(Vector128<float> y, Vector128<float> x)
     {
-        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
-        {
-            _resultVectorBuffer![i] = ManualAtan(_valueVectorBuffer![i]);
-        }
+        // Constants
+        var pi = Vector128.Create(MathF.PI);
+        var zero = Vector128<float>.Zero;
+        var divisionByZeroProtection = Vector128.Create(1e-6f);
+        
+        // Prevent division by zero
+        // Since we never hit zero because of epsilon, no need to handle x == 0 cases -- speed tradeoff
+        var handledX = Vector128.ConditionalSelect(
+            Vector128.Equals(x, zero), divisionByZeroProtection, x);
+        
+        var baseAtan = ManualAtanAggressiveOptimization(y / handledX);
+
+        // Use original x for handling so that it would be at least a bit more correct
+        // 2nd quadrant handling
+        baseAtan = Vector128.ConditionalSelect(
+            Vector128.LessThan(x, zero) & Vector128.GreaterThanOrEqual(y, zero),
+            baseAtan + pi,
+            baseAtan // 4th quadrant
+        );
+        
+        // 3rd quadrant handling
+        baseAtan = Vector128.ConditionalSelect(
+            Vector128.LessThan(x, zero) & Vector128.LessThan(y, zero),
+            baseAtan - pi,
+            baseAtan // 1st quadrant
+        );
+
+        return baseAtan;
     }
     
-    [Benchmark]
-    public void ManualAtanAggressiveOptimization()
-    {
-        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
-        {
-            _resultVectorBuffer![i] = ManualAtanAggressiveOptimization(_valueVectorBuffer![i]);
-        }
-    }
-    
-    [Benchmark]
+    [Benchmark(Baseline = true)]
     public void ManualAtan2()
     {
         for (int i = 0; i < _resultVectorBuffer!.Length; i++)
         {
             _resultVectorBuffer![i] = ManualAtan2(_valueVectorBuffer![i], _valueVectorBuffer![i] + Vector128<float>.One);
+        }
+    }
+    
+    [Benchmark]
+    public void ManualAtan2BareMinimum()
+    {
+        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
+        {
+            _resultVectorBuffer![i] = ManualAtan2BareMinimum(_valueVectorBuffer![i], _valueVectorBuffer![i] + Vector128<float>.One);
         }
     }
 }
