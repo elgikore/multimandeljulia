@@ -266,6 +266,44 @@ public class Atan2Tests
         return vanillaAtan;
     }
     
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Vector128<float> ManualAtan2BarestMinimum(Vector128<float> y, Vector128<float> x)
+    {
+        // Constants
+        var pi = Vector128.Create(MathF.PI);
+        var zero = Vector128<float>.Zero;
+        var divisionByZeroProtection = Vector128.Create(1e-6f);
+        
+        // Prevent division by zero by directly adding without a condition
+        // Since we never hit zero because of epsilon, no need to handle x == 0 cases -- speed tradeoff
+        // Need speed than precision because it gets evaluated hundreds to thousands of times in the hot loop
+        // And plus at zoom 10-6, the "epsilon errors" just blend in the float noise anyway
+        x += divisionByZeroProtection;
+        
+        var vanillaAtan = ManualAtanAggressiveOptimization(y / x);
+        
+        // Precalculate booleans
+        var xLessThanZero = Vector128.LessThan(x, zero);
+        var yGreaterThanOrEqualZero = Vector128.GreaterThanOrEqual(y, zero);
+
+        // Use original x for handling so that it would be at least a bit more correct
+        // 2nd quadrant handling
+        vanillaAtan = Vector128.ConditionalSelect(
+            xLessThanZero & yGreaterThanOrEqualZero,
+            vanillaAtan + pi,
+            vanillaAtan // 4th quadrant
+        );
+        
+        // 3rd quadrant handling
+        vanillaAtan = Vector128.ConditionalSelect(
+            xLessThanZero & ~yGreaterThanOrEqualZero, // !( >= ) is the same as <
+            vanillaAtan - pi,
+            vanillaAtan // 1st quadrant
+        );
+
+        return vanillaAtan;
+    }
+    
     [Benchmark(Baseline = true)]
     public void ManualAtan2()
     {
@@ -281,6 +319,15 @@ public class Atan2Tests
         for (int i = 0; i < _resultVectorBuffer!.Length; i++)
         {
             _resultVectorBuffer![i] = ManualAtan2BareMinimum(_valueVectorBuffer![i], _valueVectorBuffer![i] + Vector128<float>.One);
+        }
+    }
+    
+    [Benchmark]
+    public void ManualAtan2BarestMinimum()
+    {
+        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
+        {
+            _resultVectorBuffer![i] = ManualAtan2BarestMinimum(_valueVectorBuffer![i], _valueVectorBuffer![i] + Vector128<float>.One);
         }
     }
 }
