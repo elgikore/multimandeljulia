@@ -43,7 +43,6 @@ public partial class MainWindow : Window
     private const uint EscapeColor = ((uint)255 << 24) | ((uint)11 << 16) | ((uint)9 << 8) | 3;
     
     private const float MandelbrotCenterX = -0.75f;
-    private const float JuliaCenterX = 0.0f;
     private static FractalContext _ctx = new();
     
     public MainWindow()
@@ -64,7 +63,7 @@ public partial class MainWindow : Window
             CInitIm = (float)SanginiphanCSpinner.Value!,
             Alpha = 1,
             Beta = 1,
-            MandelJuliaLerp = 0
+            MandelJuliaLerpRe = 0
         };
         
         MultiMandelJulia(_ctx);
@@ -83,7 +82,8 @@ public partial class MainWindow : Window
         public float CInitIm { get; set; } = 0;
         public float Alpha { get; set; } = 1;
         public float Beta { get; set; } = 1;
-        public float MandelJuliaLerp { get; set; } = 0;
+        public float MandelJuliaLerpRe { get; set; } = 0;
+        public float MandelJuliaLerpIm { get; set; } = 0;
         public float Zoom { get; set; } = 1.0f;
         public int MaxIterations { get; set; } = 100;
         public float EscapeThreshold { get; set; } = 4.0f;
@@ -127,10 +127,18 @@ public partial class MainWindow : Window
             {
                 float re = xMin + (px * invWidth) * (xMax - xMin);
                 
-                float zRe = Lerp(ctx.ZInitRe, re, ctx.MandelJuliaLerp);
-                float zIm = Lerp(ctx.ZInitIm, im, ctx.MandelJuliaLerp);
-                float cRe = Lerp(re, ctx.CInitRe, ctx.MandelJuliaLerp);
-                float cIm = Lerp(im, ctx.CInitIm, ctx.MandelJuliaLerp);
+                // NOTES:
+                // One lerp slider for all = Simple Mandelbrot (0) to Julia (1)
+                //
+                // Re (zRe, cRe) and Im (zIm, cIm) slider = Shearing if not (0, 0) [Mandelbrot] or (1, 1) [Julia]
+                //
+                // All four separate sliders = Hyperplane shearing if not (0, 0, 0, 0) [Mandelbrot] or
+                // (1, 1, 1, 1) [Julia]
+                
+                float zRe = Lerp(ctx.ZInitRe, re, ctx.MandelJuliaLerpRe);
+                float zIm = Lerp(ctx.ZInitIm, im, ctx.MandelJuliaLerpIm);
+                float cRe = Lerp(re, ctx.CInitRe, ctx.MandelJuliaLerpRe);
+                float cIm = Lerp(im, ctx.CInitIm, ctx.MandelJuliaLerpIm);
                 
                 int iteration = 0;
                 
@@ -726,11 +734,17 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
-    private void MandelbrotToJuliaLerpZSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    private void MandelbrotToJuliaLerpRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _ctx.MandelJuliaLerp = (float)e.NewValue;
-        _ctx.OffsetX = Lerp(MandelbrotCenterX, JuliaCenterX, _ctx.MandelJuliaLerp);
-        PainsimaXSpinner.Value = (decimal)_ctx.OffsetX;
+        _ctx.MandelJuliaLerpRe = (float)e.NewValue;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+    
+    private void MandelbrotToJuliaLerpIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        _ctx.MandelJuliaLerpIm = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -771,13 +785,13 @@ public partial class MainWindow : Window
         
         // at 0 = Set C
         // at 1 = Freeze C
-        _ctx.CInitRe = Lerp(re, _ctx.CInitRe, _ctx.MandelJuliaLerp);
-        _ctx.CInitIm = Lerp(im, _ctx.CInitIm, _ctx.MandelJuliaLerp);
+        _ctx.CInitRe = Lerp(re, _ctx.CInitRe, _ctx.MandelJuliaLerpRe);
+        _ctx.CInitIm = Lerp(im, _ctx.CInitIm, _ctx.MandelJuliaLerpRe);
 
         // at 0 = Freeze Z_init 
         // at 1 = Set Z_init
-        _ctx.ZInitRe = Lerp(_ctx.ZInitRe, re, _ctx.MandelJuliaLerp);
-        _ctx.ZInitIm = Lerp(_ctx.ZInitIm, im, _ctx.MandelJuliaLerp);
+        _ctx.ZInitRe = Lerp(_ctx.ZInitRe, re, _ctx.MandelJuliaLerpRe);
+        _ctx.ZInitIm = Lerp(_ctx.ZInitIm, im, _ctx.MandelJuliaLerpRe);
         
         SangiphanCSpinner.Value = (decimal)_ctx.CInitRe;
         SanginiphanCSpinner.Value = (decimal)_ctx.CInitIm;

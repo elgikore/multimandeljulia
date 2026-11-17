@@ -60,14 +60,23 @@
                                Increment="0.00000001"
                                ValueChanged="SanginiphanCSpinner_OnValueChanged" />
                 
-                <TextBlock x:Name="MandelbrotToJuliaLerp" Text="Pagtabok (Mandelbrot to Julia)" />
-                <Slider x:Name="MandelbrotToJuliaLerpZSlider"
+                <TextBlock x:Name="MandelbrotToJuliaLerpRe" Text="Pagtabok (Mandelbrot to Julia)" />
+                <Slider x:Name="MandelbrotToJuliaLerpSliderRe"
                         Minimum="0"
                         TickFrequency="0.00000001"
                         IsSnapToTickEnabled="True"
                         Maximum="1"
                         Value="0"
-                        ValueChanged="MandelbrotToJuliaLerpZSlider_OnValueChanged" />
+                        ValueChanged="MandelbrotToJuliaLerpRe_OnValueChanged" />
+                
+                <TextBlock x:Name="MandelbrotToJuliaLerpIm" Text="Pagtabok (Mandelbrot to Julia) IM Plane" />
+                <Slider x:Name="MandelbrotToJuliaLerpSliderIm"
+                        Minimum="0"
+                        TickFrequency="0.00000001"
+                        IsSnapToTickEnabled="True"
+                        Maximum="1"
+                        Value="0"
+                        ValueChanged="MandelbrotToJuliaLerpIm_OnValueChanged" />
 
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
                 <Slider x:Name="PagkaduolSlider"
