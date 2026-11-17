@@ -70,33 +70,80 @@ public class LogTests
        }
      */
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ManualLog(Vector128<float> x)
+    public Vector128<float> ManualLog(Vector128<float> x)
     {
+        // Float manipulation constants
         var undefinedErrProtection = Vector128.Create(1e-6f);
-        var signMask = Vector128.Create(0x1); // 1
         var exponentMask = Vector128.Create(0xFF); // 255
         var mantissaMask = Vector128.Create(0x7FFFFF); // 2^23 - 1 (8,388,607)
+        var mantissaExpLimit = Vector128.Create(0x3F800000); // 1,065,353,216 (almost 2^30); forces exponent
+                                                             // component to 127
+        var debiasExponent = Vector128.Create(127);
         
-        // Prevent undefined errors
+        // Coeffs.
+        var deg5 = Vector128.Create(0.031104017f);
+        var deg4 = Vector128.Create(-0.28873995f);
+        var deg3 = Vector128.Create(1.1306262f);
+        var deg2 = Vector128.Create(-2.4612222f);
+        var deg1 = Vector128.Create(3.529305f);
+        var deg0 = Vector128.Create(-1.9410645f);
+        
+        // Other constants
+        var logOf2 = Vector128.Create(0.6931471805599453f);
+        var one = Vector128<float>.One;
+        var negativeOne = Vector128.Create(-1f);
+        
+        
+        
         x += undefinedErrProtection;
         
         // We can express the log as log(x) = log(mantissa * 2^exponent) because of how floats are defined under
         // the hood
         // This cleanly resolves to log(x) = log(mantissa) + exponent * log(2)
-        var intVerOfFloat = x.AsInt32();
-        var sign = (intVerOfFloat >> 31) & signMask;
-        var exponent = (intVerOfFloat >> 23) & exponentMask;
-        var mantissa = intVerOfFloat & mantissaMask;
-        
+        // No need to extract sign because a log is only positive
+        var intVerOfFloat = x.As<float, int>();
+        var exponentInt = ((intVerOfFloat >> 23) & exponentMask) - debiasExponent;
+        var mantissaInt = (intVerOfFloat & mantissaMask) | mantissaExpLimit;
 
+        var exponent = Vector128.ConvertToSingle(exponentInt);
+        var mantissa = mantissaInt.As<int, float>(); // This is because the "int" is actually the actual bits
+                                                             // for a float
+        
+        // log(mantissa)
+        var logMantissa = Vector128.FusedMultiplyAdd(deg5, mantissa, deg4);
+        logMantissa = Vector128.FusedMultiplyAdd(logMantissa, mantissa, deg3);
+        logMantissa = Vector128.FusedMultiplyAdd(logMantissa, mantissa, deg2);
+        logMantissa = Vector128.FusedMultiplyAdd(logMantissa, mantissa, deg1);
+        logMantissa = Vector128.FusedMultiplyAdd(logMantissa, mantissa, deg0);
+        
+        // Check sign
+        var sign = Vector128.CopySign(one, x);
+        return Vector128.ConditionalSelect(
+            Vector128.Equals(sign, negativeOne),
+            undefinedErrProtection,
+            Vector128.FusedMultiplyAdd(exponent, logOf2, logMantissa)
+        );
     }
 
+    // Why the need to make a manual one? The official implementation uses 10 coefficients to approximate ln()
+    // https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Runtime/Intrinsics/VectorMath.cs#L1037
+    // No need to manually make exp(x) because the official implementation uses 6 coefficients which is more than enough
+    // https://github.com/dotnet/dotnet/blob/b0f34d51fccc69fd334253924abd8d6853fad7aa/src/runtime/src/libraries/System.Private.CoreLib/src/System/Runtime/Intrinsics/VectorMath.cs#L475
     [Benchmark(Baseline = true)]
     public void VanillaLog()
     {
         for (int i = 0; i < _resultVectorBuffer!.Length; i++)
         {
             _resultVectorBuffer![i] = Vector128.Log(_valueVectorBuffer![i]);
+        }
+    }
+    
+    [Benchmark]
+    public void ManualLog()
+    {
+        for (int i = 0; i < _resultVectorBuffer!.Length; i++)
+        {
+            _resultVectorBuffer![i] = ManualLog(_valueVectorBuffer![i]);
         }
     }
 }
