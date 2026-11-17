@@ -9,6 +9,7 @@ class Program
     {
         // BenchmarkRunner.Run<MandelbrotTests>();
         // BenchmarkRunner.Run<AtanTests>();
-        BenchmarkRunner.Run<Atan2Tests>();
+        // BenchmarkRunner.Run<Atan2Tests>();
+        BenchmarkRunner.Run<LogTests>();
     }
 }
