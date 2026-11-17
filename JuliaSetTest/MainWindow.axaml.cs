@@ -42,84 +42,73 @@ public partial class MainWindow : Window
 
     private const uint EscapeColor = ((uint)255 << 24) | ((uint)11 << 16) | ((uint)9 << 8) | 3;
     
-    private static float _lastLerpValue = 0; // Mandelbrot
     private const float MandelbrotCenterX = -0.75f;
     private const float JuliaCenterX = 0.0f;
+    private static FractalContext _ctx = new();
     
     public MainWindow()
     {
         InitializeComponent();
 
         MyImageControl.Source = _bitmap;
-
-        PangontrolZ.IsVisible = true;
-        PangontrolC.IsVisible = false;
-        PainsimaXSpinner.Value = (decimal)MandelbrotCenterX;
         
-        MultiMandelJulia((float)PainsimaXSpinner.Value!, 
-            (float)PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            1,
-            1,
-            _lastLerpValue);
+        PainsimaXSpinner.Value = (decimal)MandelbrotCenterX;
+
+        _ctx = new FractalContext()
+        {
+            OffsetX = (float)PainsimaXSpinner.Value!,
+            OffsetY = (float)PainsimaYSpinner.Value!,
+            ZInitRe = (float)SangiphanZSpinner.Value!,
+            ZInitIm = (float)SanginiphanZSpinner.Value!,
+            CInitRe = (float)SangiphanCSpinner.Value!,
+            CInitIm = (float)SanginiphanCSpinner.Value!,
+            Alpha = 1,
+            Beta = 1,
+            MandelJuliaLerp = 0
+        };
+        
+        MultiMandelJulia(_ctx);
     }
     
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static float Lerp(float a, float b, float t) => a + (b - a) * t;
 
-    private record FractalContext(
-        float OffsetX = 0, 
-        float OffsetY = 0, 
-        float ZInitRe = 0,
-        float ZInitIm = 0,
-        float CInitRe = 0, 
-        float CInitIm = 0,
-        float Alpha = 1,
-        float Beta = 1,
-        float MandelJuliaLerp = 0,
-        float Zoom = 1.0f, 
-        int MaxIterations = 100,
-        float EscapeThreshold = 4.0f,
-        float CriteriaCoeff = 1,
-        Func<float, float, float, float, float>? Criteria = null,
-        float GammaCorrection = 1,
-        bool IsEscapeConditionalFlipped = false
-        
-        // Exponents later will be made
-    );
-    
-    private unsafe void MultiMandelJulia(
-        float offsetX, 
-        float offsetY, 
-        float zInitRe,
-        float zInitIm,
-        float cInitRe, 
-        float cInitIm,
-        float alpha,
-        float beta,
-        float mandelJuliaLerp,
-        float zoom = 1.0f, 
-        int maxIterations = 100,
-        float escapeThreshold = 4.0f,
-        float criteriaCoeff = 1,
-        Func<float, float, float, float, float>? criteria = null,
-        float gammaCorrection = 1)
+    private class FractalContext
     {
-        criteria ??= EscapeCriteria.EuclideanDist;
+        public float OffsetX { get; set; } = 0;
+        public float OffsetY { get; set; } = 0;
+        public float ZInitRe { get; set; } = 0;
+        public float ZInitIm { get; set; } = 0;
+        public float CInitRe { get; set; } = 0;
+        public float CInitIm { get; set; } = 0;
+        public float Alpha { get; set; } = 1;
+        public float Beta { get; set; } = 1;
+        public float MandelJuliaLerp { get; set; } = 0;
+        public float Zoom { get; set; } = 1.0f;
+        public int MaxIterations { get; set; } = 100;
+        public float EscapeThreshold { get; set; } = 4.0f;
+        public float CriteriaCoeff { get; set; } = 1;
+        public Func<float, float, float, float, float>? Criteria { get; set; } = null;
+        public float GammaCorrection { get; set; } = 1;
+
+        // Exponents later will be made
+    }
+    
+    private unsafe void MultiMandelJulia(FractalContext context)
+    {
+        var ctx = context;
+        var criteria = ctx.Criteria ?? EscapeCriteria.EuclideanDist;
         
-        float centerX =  0.0f + offsetX; 
-        float centerY =  0.0f - offsetY;
+        float centerX =  0.0f + ctx.OffsetX; 
+        float centerY =  0.0f - ctx.OffsetY;
 
-        float halfWidth  = (2.5f / zoom) * 0.5f;
-        float halfHeight = (2.5f / zoom) * 0.5f;
+        float halfWidth  = (2.5f / ctx.Zoom) * 0.5f;
+        float halfHeight = (2.5f / ctx.Zoom) * 0.5f;
 
-        float xmin = centerX - halfWidth;
-        float xmax = centerX + halfWidth;
-        float ymin = centerY - halfHeight;
-        float ymax = centerY + halfHeight;
+        float xMin = centerX - halfWidth;
+        float xMax = centerX + halfWidth;
+        float yMin = centerY - halfHeight;
+        float yMax = centerY + halfHeight;
 
         int height = (int)_bitmap.Size.Height;
         int width  = (int)_bitmap.Size.Width;
@@ -132,28 +121,29 @@ public partial class MainWindow : Window
         
         Parallel.For((long)0, height, py =>
         {
-            float im = ymin + (py * invHeight) * (ymax - ymin);
+            float im = yMin + (py * invHeight) * (yMax - yMin);
 
             for (int px = 0; px < width; px++)
             {
-                float re = xmin + (px * invWidth) * (xmax - xmin);
+                float re = xMin + (px * invWidth) * (xMax - xMin);
                 
-                float zRe = Lerp(zInitRe, re, mandelJuliaLerp);
-                float zIm = Lerp(zInitIm, im, mandelJuliaLerp);
-                float cRe = Lerp(re, cInitRe, mandelJuliaLerp);
-                float cIm = Lerp(im, cInitIm, mandelJuliaLerp);
+                float zRe = Lerp(ctx.ZInitRe, re, ctx.MandelJuliaLerp);
+                float zIm = Lerp(ctx.ZInitIm, im, ctx.MandelJuliaLerp);
+                float cRe = Lerp(re, ctx.CInitRe, ctx.MandelJuliaLerp);
+                float cIm = Lerp(im, ctx.CInitIm, ctx.MandelJuliaLerp);
                 
                 int iteration = 0;
                 
-                while ((criteriaCoeff * criteria(zRe, zIm, cRe, cIm) <= escapeThreshold) && iteration < maxIterations)
+                while ((ctx.CriteriaCoeff * criteria(zRe, zIm, cRe, cIm) <= ctx.EscapeThreshold) 
+                       && iteration < ctx.MaxIterations)
                 {
-                    float zReNext = (alpha * zRe * zRe) - (alpha * zIm * zIm) + (beta * cRe);
-                    zIm = 2.0f * alpha * zRe * zIm + (beta * cIm);
+                    float zReNext = (ctx.Alpha * zRe * zRe) - (ctx.Alpha * zIm * zIm) + (ctx.Beta * cRe);
+                    zIm = 2.0f * ctx.Alpha * zRe * zIm + (ctx.Beta * cIm);
                     zRe = zReNext;
                     iteration++;
                 }
                 
-                uint color = ToRgbaHex(iteration, maxIterations, px, (int)py, gammaCorrection);
+                uint color = ToRgbaHex(iteration, ctx.MaxIterations, px, (int)py, ctx.GammaCorrection);
                 
                 ptr[(int)py * stride + px] = color;
             }
@@ -201,142 +191,56 @@ public partial class MainWindow : Window
 
     private void PagkaduolSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue;
-        Pagkaduol.Text = $"Pagkaduol: 10^-{newVal:F}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!, 
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!,
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, newVal), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!
-        );
+        var exponent = (float)e.NewValue;
+        _ctx.Zoom = MathF.Pow(10, exponent);
+        Pagkaduol.Text = $"Pagkaduol: 10^-{exponent:F}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void SangiphanCSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        SangiphanC.Text = $"SangiphanC: {newVal}";
+        _ctx.CInitRe = (float)e.NewValue!;
+        SangiphanC.Text = $"SangiphanC: {_ctx.CInitRe}";
         
-        MultiMandelJulia(
-            (float)PainsimaXSpinner.Value!, 
-            (float)PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            newVal, 
-            (float)SanginiphanCSpinner.Value!,
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void SanginiphanCSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        SanginiphanC.Text = $"SanginiphanC: {newVal}";
+        _ctx.CInitIm = (float)e.NewValue!;
+        SanginiphanC.Text = $"SanginiphanC: {_ctx.CInitIm}";
         
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            newVal, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void KinalilukanSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        int newVal = (int)e.NewValue;
-        Kinalilukan.Text = $"Kinalilukan: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            newVal,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.MaxIterations = (int)e.NewValue;
+        Kinalilukan.Text = $"Kinalilukan: {_ctx.MaxIterations}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void PainsimaXSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        PainsimaX.Text = $"Painsima-X: {newVal}";
-        MultiMandelJulia(
-            newVal, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.OffsetX = (float)e.NewValue!;
+        PainsimaX.Text = $"Painsima-X: {_ctx.OffsetX}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void PainsimaYSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        PainsimaY.Text = $"Painsima-Y: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            newVal,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.OffsetY = (float)e.NewValue!;
+        PainsimaY.Text = $"Painsima-Y: {_ctx.OffsetY}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -355,92 +259,35 @@ public partial class MainWindow : Window
         
         MyImageControl.Source = _bitmap;
 
-        MultiMandelJulia((float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!,
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value),
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
-        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void PakasASpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        PakasA.Text = $"PakasA: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            newVal,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.Alpha = (float)e.NewValue!;
+        PakasA.Text = $"PakasA: {_ctx.Alpha}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
 
     private void PakasBSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        PakasB.Text = $"PakasB: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            newVal,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.Beta = (float)e.NewValue!;
+        PakasB.Text = $"PakasB: {_ctx.Beta}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void GawasananSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        Gawasanan.Text = $"Gawasanan: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            newVal,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.EscapeThreshold = (float)e.NewValue!;
+        Gawasanan.Text = $"Gawasanan: {_ctx.EscapeThreshold}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
@@ -449,128 +296,31 @@ public partial class MainWindow : Window
         if (PanukdananComboBox?.SelectedItem is not ComboBoxItem selectedItem) return;
         
         string tag = selectedItem.Tag!.ToString()!;
+
+        _ctx.Criteria = EscapeCriteriaLookup[tag];
         
-        MultiMandelJulia(
-            (float)PainsimaXSpinner.Value!, 
-            (float)PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[tag],
-            (float)KalamdaganSlider.Value!);
-        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
     private void PakasPanukdananSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        PakasPanukdanan.Text = $"Pakas (Panukdanan): {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            newVal,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        _ctx.CriteriaCoeff = (float)e.NewValue!;
+        PakasPanukdanan.Text = $"Pakas (Panukdanan): {_ctx.CriteriaCoeff}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
     private void KalamdaganSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        Kalamdagan.Text = $"Kalamdagan: {newVal}";
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            newVal);
+        _ctx.GammaCorrection = (float)e.NewValue!;
+        Kalamdagan.Text = $"Kalamdagan: {_ctx.GammaCorrection}";
+        
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
-    private void PangadyasComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (PangadyasComboBox?.SelectedItem is not ComboBoxItem selectedItem) return;
-        
-        string tag = selectedItem.Tag!.ToString()!;
-
-        switch (tag)
-        {
-            case "Z":
-                PangontrolZ.IsVisible = true;
-                PangontrolC.IsVisible = false;
-                
-                MultiMandelJulia(
-                    (float)PainsimaXSpinner.Value!, 
-                    (float)PainsimaYSpinner.Value!,
-                    (float)SangiphanZSpinner.Value!,
-                    (float)SanginiphanZSpinner.Value!,
-                    (float)SangiphanCSpinner.Value!, 
-                    (float)SanginiphanCSpinner.Value!, 
-                    (float)PakasASpinner.Value!,
-                    (float)PakasBSpinner.Value!,
-                    _lastLerpValue,
-                    MathF.Pow(10, (float)PagkaduolSlider.Value), 
-                    (int)KinalilukanSlider.Value,
-                    (float)GawasananSpinner.Value!,
-                    (float)PakasPanukdananSpinner.Value!,
-                    EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-                    (float)KalamdaganSlider.Value!);
-                break;
-            default:
-                PangontrolZ.IsVisible = false;
-                PangontrolC.IsVisible = true;
-                
-                MultiMandelJulia(
-                    (float)PainsimaXSpinner.Value!, 
-                    (float)PainsimaYSpinner.Value!,
-                    (float)SangiphanZSpinner.Value!,
-                    (float)SanginiphanZSpinner.Value!,
-                    (float)SangiphanCSpinner.Value!, 
-                    (float)SanginiphanCSpinner.Value!, 
-                    (float)PakasASpinner.Value!,
-                    (float)PakasBSpinner.Value!,
-                    _lastLerpValue,
-                    MathF.Pow(10, (float)PagkaduolSlider.Value), 
-                    (int)KinalilukanSlider.Value,
-                    (float)GawasananSpinner.Value!,
-                    (float)PakasPanukdananSpinner.Value!,
-                    EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-                    (float)KalamdaganSlider.Value!);
-                break;
-        }
-        
-        
-        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
-    }
 
     private static class EscapeCriteria
     {
@@ -960,81 +710,32 @@ public partial class MainWindow : Window
 
     private void SangiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        SangiphanZ.Text = $"SangiphanZ: {newVal}";
+        _ctx.ZInitRe = (float)e.NewValue!;
+        SangiphanZ.Text = $"SangiphanZ: {_ctx.ZInitRe}";
         
-        MultiMandelJulia(
-            (float)PainsimaXSpinner.Value!, 
-            (float)PainsimaYSpinner.Value!,
-            newVal,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
     private void SanginiphanZSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        float newVal = (float)e.NewValue!;
-        SanginiphanZ.Text = $"SanginiphanZ: {newVal}";
+        _ctx.ZInitIm = (float)e.NewValue!;
+        SanginiphanZ.Text = $"SanginiphanZ: {_ctx.ZInitIm}";
         
-        MultiMandelJulia(
-            (float)PainsimaXSpinner.Value!, 
-            (float)PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            newVal,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
     private void MandelbrotToJuliaLerpZSlider_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _lastLerpValue = (float)e.NewValue;
-        PainsimaXSpinner.Value = (decimal)Lerp(MandelbrotCenterX, JuliaCenterX, _lastLerpValue);
+        _ctx.MandelJuliaLerp = (float)e.NewValue;
+        _ctx.OffsetX = Lerp(MandelbrotCenterX, JuliaCenterX, _ctx.MandelJuliaLerp);
+        PainsimaXSpinner.Value = (decimal)_ctx.OffsetX;
         
-        MultiMandelJulia(
-            (float) PainsimaXSpinner.Value!, 
-            (float) PainsimaYSpinner.Value!,
-            (float)SangiphanZSpinner.Value!,
-            (float)SanginiphanZSpinner.Value!,
-            (float)SangiphanCSpinner.Value!, 
-            (float)SanginiphanCSpinner.Value!, 
-            (float)PakasASpinner.Value!,
-            (float)PakasBSpinner.Value!,
-            _lastLerpValue,
-            MathF.Pow(10, (float)PagkaduolSlider.Value), 
-            (int)KinalilukanSlider.Value,
-            (float)GawasananSpinner.Value!,
-            (float)PakasPanukdananSpinner.Value!,
-            EscapeCriteriaLookup[((ComboBoxItem)PanukdananComboBox.SelectedItem!).Tag!.ToString()!],
-            (float)KalamdaganSlider.Value!);
+        MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
-
-
-    private static float _lastCRe;
-    private static float _lastCIm;
-    private static float _lastZInitRe;
-    private static float _lastZInitIm;
+    
 
     private void MyImageControl_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -1070,18 +771,17 @@ public partial class MainWindow : Window
         
         // at 0 = Set C
         // at 1 = Freeze C
-        _lastCRe = Lerp(re, _lastCRe, _lastLerpValue);
-        _lastCIm = Lerp(im, _lastCIm, _lastLerpValue);
+        _ctx.CInitRe = Lerp(re, _ctx.CInitRe, _ctx.MandelJuliaLerp);
+        _ctx.CInitIm = Lerp(im, _ctx.CInitIm, _ctx.MandelJuliaLerp);
 
         // at 0 = Freeze Z_init 
         // at 1 = Set Z_init
-        _lastZInitRe = Lerp(_lastZInitRe, re, _lastLerpValue);
-        _lastZInitIm = Lerp(_lastZInitIm, im, _lastLerpValue);
+        _ctx.ZInitRe = Lerp(_ctx.ZInitRe, re, _ctx.MandelJuliaLerp);
+        _ctx.ZInitIm = Lerp(_ctx.ZInitIm, im, _ctx.MandelJuliaLerp);
         
-        SangiphanCSpinner.Value = (decimal)_lastCRe;
-        SanginiphanCSpinner.Value = (decimal)_lastCIm;
-        SangiphanZSpinner.Value = (decimal)_lastZInitRe;
-        SanginiphanZSpinner.Value = (decimal)_lastZInitIm;
-        
+        SangiphanCSpinner.Value = (decimal)_ctx.CInitRe;
+        SanginiphanCSpinner.Value = (decimal)_ctx.CInitIm;
+        SangiphanZSpinner.Value = (decimal)_ctx.ZInitRe;
+        SanginiphanZSpinner.Value = (decimal)_ctx.ZInitIm;
     }
 }
