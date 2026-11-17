@@ -60,23 +60,47 @@
                                Increment="0.00000001"
                                ValueChanged="SanginiphanCSpinner_OnValueChanged" />
                 
-                <TextBlock x:Name="MandelbrotToJuliaLerpRe" Text="Pagtabok (Mandelbrot to Julia)" />
-                <Slider x:Name="MandelbrotToJuliaLerpSliderRe"
-                        Minimum="0"
-                        TickFrequency="0.00000001"
-                        IsSnapToTickEnabled="True"
-                        Maximum="1"
-                        Value="0"
-                        ValueChanged="MandelbrotToJuliaLerpRe_OnValueChanged" />
+                <StackPanel x:Name="Pagtabok" Margin="10">
+                    <TextBlock Text="Pagtabok (CONST to PARAM)" />
+                    
+                    <TextBlock x:Name="PagtabokZ" Text="Z (CONST to PARAM)" />
+                    <TextBlock Text="zRe" />
+                    <Slider x:Name="LerpSliderZRe"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderZRe_OnValueChanged" />
+                    
+                    <TextBlock Text="zIm" />
+                    <Slider x:Name="LerpSliderZIm"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderZIm_OnValueChanged" />
                 
-                <TextBlock x:Name="MandelbrotToJuliaLerpIm" Text="Pagtabok (Mandelbrot to Julia) IM Plane" />
-                <Slider x:Name="MandelbrotToJuliaLerpSliderIm"
-                        Minimum="0"
-                        TickFrequency="0.00000001"
-                        IsSnapToTickEnabled="True"
-                        Maximum="1"
-                        Value="0"
-                        ValueChanged="MandelbrotToJuliaLerpIm_OnValueChanged" />
+                    <TextBlock x:Name="PagtabokC" Text="C (PARAM to CONST)" />
+                    <TextBlock Text="cRe" />
+                    <Slider x:Name="LerpSliderCRe"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderCRe_OnValueChanged" />
+                    
+                    <TextBlock Text="cIm" />
+                    <Slider x:Name="LerpSliderCIm"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderCIm_OnValueChanged" />
+                </StackPanel>
 
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
                 <Slider x:Name="PagkaduolSlider"

@@ -63,7 +63,7 @@ public partial class MainWindow : Window
             CInitIm = (float)SanginiphanCSpinner.Value!,
             Alpha = 1,
             Beta = 1,
-            MandelJuliaLerpRe = 0
+            ZReLerpConstToParam = 0
         };
         
         MultiMandelJulia(_ctx);
@@ -82,14 +82,18 @@ public partial class MainWindow : Window
         public float CInitIm { get; set; } = 0;
         public float Alpha { get; set; } = 1;
         public float Beta { get; set; } = 1;
-        public float MandelJuliaLerpRe { get; set; } = 0;
-        public float MandelJuliaLerpIm { get; set; } = 0;
+        public float ZReLerpConstToParam { get; set; } = 0;
+        public float ZImLerpConstToParam { get; set; } = 0;
+        public float CReLerpParamToConst { get; set; } = 0;
+        public float CImLerpParamToConst { get; set; } = 0;
         public float Zoom { get; set; } = 1.0f;
         public int MaxIterations { get; set; } = 100;
         public float EscapeThreshold { get; set; } = 4.0f;
         public float CriteriaCoeff { get; set; } = 1;
         public Func<float, float, float, float, float>? Criteria { get; set; } = null;
         public float GammaCorrection { get; set; } = 1;
+        
+
 
         // Exponents later will be made
     }
@@ -135,10 +139,10 @@ public partial class MainWindow : Window
                 // All four separate sliders = Hyperplane shearing if not (0, 0, 0, 0) [Mandelbrot] or
                 // (1, 1, 1, 1) [Julia]
                 
-                float zRe = Lerp(ctx.ZInitRe, re, ctx.MandelJuliaLerpRe);
-                float zIm = Lerp(ctx.ZInitIm, im, ctx.MandelJuliaLerpIm);
-                float cRe = Lerp(re, ctx.CInitRe, ctx.MandelJuliaLerpRe);
-                float cIm = Lerp(im, ctx.CInitIm, ctx.MandelJuliaLerpIm);
+                float zRe = Lerp(ctx.ZInitRe, re, ctx.ZReLerpConstToParam);
+                float zIm = Lerp(ctx.ZInitIm, im, ctx.ZImLerpConstToParam);
+                float cRe = Lerp(re, ctx.CInitRe, ctx.CReLerpParamToConst);
+                float cIm = Lerp(im, ctx.CInitIm, ctx.CImLerpParamToConst);
                 
                 int iteration = 0;
                 
@@ -734,22 +738,37 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
-    private void MandelbrotToJuliaLerpRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    private void LerpSliderZRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _ctx.MandelJuliaLerpRe = (float)e.NewValue;
+        _ctx.ZReLerpConstToParam = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
-    private void MandelbrotToJuliaLerpIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    private void LerpSliderZIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _ctx.MandelJuliaLerpIm = (float)e.NewValue;
+        _ctx.ZImLerpConstToParam = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
+    private void LerpSliderCRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        _ctx.CReLerpParamToConst = (float)e.NewValue;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+    
+    private void LerpSliderCIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        _ctx.CImLerpParamToConst = (float)e.NewValue;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
 
     private void MyImageControl_OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
@@ -785,13 +804,13 @@ public partial class MainWindow : Window
         
         // at 0 = Set C
         // at 1 = Freeze C
-        _ctx.CInitRe = Lerp(re, _ctx.CInitRe, _ctx.MandelJuliaLerpRe);
-        _ctx.CInitIm = Lerp(im, _ctx.CInitIm, _ctx.MandelJuliaLerpRe);
+        _ctx.CInitRe = Lerp(re, _ctx.CInitRe, _ctx.ZReLerpConstToParam);
+        _ctx.CInitIm = Lerp(im, _ctx.CInitIm, _ctx.ZReLerpConstToParam);
 
         // at 0 = Freeze Z_init 
         // at 1 = Set Z_init
-        _ctx.ZInitRe = Lerp(_ctx.ZInitRe, re, _ctx.MandelJuliaLerpRe);
-        _ctx.ZInitIm = Lerp(_ctx.ZInitIm, im, _ctx.MandelJuliaLerpRe);
+        _ctx.ZInitRe = Lerp(_ctx.ZInitRe, re, _ctx.ZReLerpConstToParam);
+        _ctx.ZInitIm = Lerp(_ctx.ZInitIm, im, _ctx.ZReLerpConstToParam);
         
         SangiphanCSpinner.Value = (decimal)_ctx.CInitRe;
         SanginiphanCSpinner.Value = (decimal)_ctx.CInitIm;
