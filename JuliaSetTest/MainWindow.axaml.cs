@@ -63,8 +63,8 @@ public partial class MainWindow : Window
             ZInitIm = (float)SanginiphanZSpinner.Value!,
             CInitRe = (float)SangiphanCSpinner.Value!,
             CInitIm = (float)SanginiphanCSpinner.Value!,
-            Alpha = 1,
-            Beta = 1,
+            AlphaRe = 1,
+            BetaRe = 1,
             ZReLerpConstToParam = 0
         };
         
@@ -82,8 +82,17 @@ public partial class MainWindow : Window
         public float ZInitIm { get; set; } = 0;
         public float CInitRe { get; set; } = 0;
         public float CInitIm { get; set; } = 0;
-        public float Alpha { get; set; } = 1;
-        public float Beta { get; set; } = 1;
+        public float ZExponentRe { get; set; } = 2;
+        public float ZExponentIm { get; set; } = 0;
+        public float CExponentRe { get; set; } = 1;
+        public float CExponentIm { get; set; } = 0;
+        public float AlphaRe { get; set; } = 1;
+        public float AlphaIm { get; set; } = 0;
+        public float BetaRe { get; set; } = 1;
+        public float BetaIm { get; set; } = 0;
+        public float GammaRe { get; set; } = 0;
+        public float GammaIm { get; set; } = 0;
+        
         public float ZReLerpConstToParam { get; set; } = 0;
         public float ZImLerpConstToParam { get; set; } = 0;
         public float CReLerpConstToParam { get; set; } = 1;
@@ -131,7 +140,6 @@ public partial class MainWindow : Window
         // (py * invHeight) * yDelta -> py * invHeightTimesYDelta (by simplification)
         var bailoutScalar = Vector128.Create(ctx.EscapeThreshold);
         var oneScalar = Vector128<int>.One; // For iterations
-        var twoScalar = Vector128.Create(2f); // For zIm update
         var yMinScalar = Vector128.Create(yMin);
         var xMinScalar = Vector128.Create(xMin);
         var invHeightTimesYDelta = Vector128.Create(invHeight * (yMax - yMin));
@@ -145,6 +153,22 @@ public partial class MainWindow : Window
         var cReLerpConstToParam = Vector128.Create(ctx.CReLerpConstToParam);
         var cImLerpConstToParam = Vector128.Create(ctx.CImLerpConstToParam);
         var criteriaCoeff = Vector128.Create(ctx.CriteriaCoeff);
+        var alphaRe = Vector128.Create(ctx.AlphaRe);
+        var alphaIm = Vector128.Create(ctx.AlphaIm);
+        var betaRe = Vector128.Create(ctx.BetaRe);
+        var betaIm = Vector128.Create(ctx.BetaIm);
+        var gammaRe = Vector128.Create(ctx.GammaRe);
+        var gammaIm = Vector128.Create(ctx.GammaIm);
+        var zExponentRe = Vector128.Create(ctx.ZExponentRe);
+        var zExponentIm = Vector128.Create(ctx.ZExponentIm);
+        var cExponentRe = Vector128.Create(ctx.CExponentRe);
+        var cExponentIm = Vector128.Create(ctx.CExponentIm);
+        
+        // Convert some constants to polar
+        var betaPolar = Vector128.Hypot(betaRe, betaIm);
+        var alphaTheta = CustomMath.Atan2(alphaIm, alphaRe);
+        var betaTheta = CustomMath.Atan2(betaIm, betaRe);
+        var alphaPolar = Vector128.Hypot(alphaRe, alphaIm);
         
         // Only use FMA in hot loop
         Parallel.For(0L, height, py =>
@@ -183,29 +207,57 @@ public partial class MainWindow : Window
 
                 for (int i = 0; i < ctx.MaxIterations; i++)
                 {
-                    // zRe * zRe + zIm * zIm -> (zRe * zRe) + C [where C = zIm * zIm]
+                    // This replaces the while loop check
                     var criterionResult = criteriaCoeff * criteria(zRe, zIm, cRe, cIm);
                     var completedMask = Vector128.LessThanOrEqual(criterionResult, bailoutScalar);
                     
+                    // If all are zero
                     if (completedMask == Vector128<float>.Zero) break;
                     
                     // Bitwise AND so that we only update the elements that need it 
                     iterationVector += oneScalar & completedMask.AsInt32();
                     
                     // Actual calc.
-                    // zReNext:
-                    // (zRe * zRe) - (zIm * zIm) + cRe ->
-                    // (zRe * zRe) + (-zIm * zIm) + cRe ->
-                    // (zRe * zRe) + FMA(-zIm, zIm, cRe) ->
-                    // FMA(zRe, zRe, FMA(-zIm, zIm, cRe))
+                    // Convert to polar: r = sqrt(x^2 + y^2), which is basically Vector128.Hypot(x, y)
+                    // Alpha and beta are constants, so no need to put in the hot loop
+                    var zPolar = Vector128.Hypot(zRe, zIm);
+                    var cPolar = Vector128.Hypot(cRe, cIm);
                     
-                    // zIm:
-                    // 2.0f * zRe * zIm + cIm -> FMA(2.0f * zRe, zIm, cIm)
-                    var zReNext = Vector128.FusedMultiplyAdd(zRe, zRe,
-                        Vector128.FusedMultiplyAdd(-zIm, zIm, cRe));
+                    // Convert to angle: theta = atan2(y, x)
+                    // Alpha and beta are constants, so no need to put in the hot loop
+                    var zTheta = CustomMath.Atan2(zIm, zRe);
+                    var cTheta = CustomMath.Atan2(cIm, cRe);
+                    
+                    // Magnitude
+                    var magnitude1 = Vector128.Exp(
+                        Vector128.FusedMultiplyAdd(-zExponentIm, zTheta,
+                            Vector128.FusedMultiplyAdd(zExponentRe, CustomMath.Ln(zPolar),
+                            CustomMath.Ln(alphaPolar)))
+                    );
+                    
+                    var magnitude2 = Vector128.Exp(
+                        Vector128.FusedMultiplyAdd(-cExponentIm, cTheta, 
+                            Vector128.FusedMultiplyAdd(cExponentRe, CustomMath.Ln(cPolar), 
+                            CustomMath.Ln(betaPolar)))
+                    );
 
-                    zIm = Vector128.FusedMultiplyAdd(twoScalar * zRe, zIm, cIm);
-                    zRe = zReNext;
+                    // Phase
+                    // Because of Euler formula, no need to Exp, because when you convert it back to Cartesian form,
+                    // the exponent in Exp (Euler), not e also, is the angle
+                    // Euler's formula: e^(theta i) = cos(theta) + i sin(theta)
+                    
+                    var phase1 = Vector128.FusedMultiplyAdd(zExponentIm, CustomMath.Ln(zPolar),
+                            Vector128.FusedMultiplyAdd(zExponentRe, zTheta, alphaTheta));
+                    
+                    var phase2 = Vector128.FusedMultiplyAdd(cExponentIm, CustomMath.Ln(cPolar), 
+                            Vector128.FusedMultiplyAdd(cExponentRe, cTheta, betaTheta));
+                    
+                    // To Cartesian
+                    zRe = Vector128.FusedMultiplyAdd(magnitude1, Vector128.Cos(phase1), 
+                        Vector128.FusedMultiplyAdd(magnitude2, Vector128.Cos(phase2), gammaRe));
+                    
+                    zIm = Vector128.FusedMultiplyAdd(magnitude1, Vector128.Sin(phase1), 
+                        Vector128.FusedMultiplyAdd(magnitude2, Vector128.Sin(phase2), gammaIm));
                 }
                 
                 int rowIdxOffset = (int)py * width + px;
@@ -217,6 +269,11 @@ public partial class MainWindow : Window
             }
         });
         
+        PaintCanvas(width, height, ctx);
+    }
+
+    private static unsafe void PaintCanvas(int width, int height, FractalContext ctx)
+    {
         using var buffer = _bitmap.Lock();
         uint* ptr = (uint*)buffer.Address;
         int stride = buffer.RowBytes / sizeof(uint);
@@ -329,20 +386,20 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
-    private void PakasASpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    private void PakasAReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        _ctx.Alpha = (float)e.NewValue!;
-        PakasA.Text = $"PakasA: {_ctx.Alpha}";
+        _ctx.AlphaRe = (float)e.NewValue!;
+        PakasARe.Text = $"PakasARe: {_ctx.AlphaRe}";
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
 
-    private void PakasBSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    private void PakasBReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        _ctx.Beta = (float)e.NewValue!;
-        PakasB.Text = $"PakasB: {_ctx.Beta}";
+        _ctx.BetaRe = (float)e.NewValue!;
+        PakasBRe.Text = $"PakasBRe: {_ctx.BetaRe}";
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -386,7 +443,7 @@ public partial class MainWindow : Window
         _ctx.GammaCorrection = (float)e.NewValue!;
         Kalamdagan.Text = $"Kalamdagan: {_ctx.GammaCorrection}";
         
-        MultiMandelJulia(_ctx);
+        PaintCanvas(_size, _size, _ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
     
@@ -555,6 +612,79 @@ public partial class MainWindow : Window
         _iterationResult = new int[_size * _size];
         
         MyImageControl.Source = _bitmap;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void PakasAImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.AlphaIm = (float)e.NewValue!;
+        PakasAIm.Text = $"PakasAIm: {_ctx.AlphaIm}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void PakasBImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.BetaIm = (float)e.NewValue!;
+        PakasBIm.Text = $"PakasBIm: {_ctx.BetaIm}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void PakasGReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.GammaRe = (float)e.NewValue!;
+        PakasGRe.Text = $"PakasGRe: {_ctx.GammaRe}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void PakasGImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.GammaIm = (float)e.NewValue!;
+        PakasGIm.Text = $"PakasGIm: {_ctx.GammaIm}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+
+    private void ZLabAReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.ZExponentRe = (float)e.NewValue!;
+        ZLabARe.Text = $"Z Lab-a Re: {_ctx.ZExponentRe}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void ZLabAImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.ZExponentIm = (float)e.NewValue!;
+        ZLabAIm.Text = $"Z Lab-a Im: {_ctx.ZExponentIm}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void CLabAReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.CExponentRe = (float)e.NewValue!;
+        CLabARe.Text = $"C Lab-a Re: {_ctx.CExponentRe}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void CLabAImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        _ctx.CExponentIm = (float)e.NewValue!;
+        CLabAIm.Text = $"C Lab-a Im: {_ctx.CExponentIm}";
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
