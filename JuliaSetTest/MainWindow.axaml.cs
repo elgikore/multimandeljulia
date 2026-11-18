@@ -86,8 +86,8 @@ public partial class MainWindow : Window
         public float Beta { get; set; } = 1;
         public float ZReLerpConstToParam { get; set; } = 0;
         public float ZImLerpConstToParam { get; set; } = 0;
-        public float CReLerpParamToConst { get; set; } = 0;
-        public float CImLerpParamToConst { get; set; } = 0;
+        public float CReLerpConstToParam { get; set; } = 1;
+        public float CImLerpConstToParam { get; set; } = 1;
         public float ZoomFactor { get; set; } = 0.0f;
         public int MaxIterations { get; set; } = 100;
         public float EscapeThreshold { get; set; } = 4.0f;
@@ -142,8 +142,8 @@ public partial class MainWindow : Window
         var cInitIm = Vector128.Create(ctx.CInitIm);
         var zReLerpConstToParam = Vector128.Create(ctx.ZReLerpConstToParam);
         var zImLerpConstToParam = Vector128.Create(ctx.ZImLerpConstToParam);
-        var cReLerpParamToConst = Vector128.Create(ctx.CReLerpParamToConst);
-        var cImLerpParamToConst = Vector128.Create(ctx.CImLerpParamToConst);
+        var cReLerpConstToParam = Vector128.Create(ctx.CReLerpConstToParam);
+        var cImLerpConstToParam = Vector128.Create(ctx.CImLerpConstToParam);
         var criteriaCoeff = Vector128.Create(ctx.CriteriaCoeff);
         
         // Only use FMA in hot loop
@@ -172,13 +172,13 @@ public partial class MainWindow : Window
                 //
                 // Re (zRe, cRe) and Im (zIm, cIm) slider = Shearing if not (0, 0) [Mandelbrot] or (1, 1) [Julia]
                 //
-                // All four separate sliders = Hyperplane shearing if not (0, 0, 0, 0) [Mandelbrot] or
-                // (1, 1, 1, 1) [Julia]
+                // All four separate sliders = Hyperplane shearing if not (0, 0, 1, 1) [Mandelbrot] or
+                // (1, 1, 0, 0) [Julia]
                 
                 var zRe = Vector128.Lerp(zInitRe, re, zReLerpConstToParam);
                 var zIm = Vector128.Lerp(zInitIm, im, zImLerpConstToParam);
-                var cRe = Vector128.Lerp(re, cInitRe, cReLerpParamToConst);
-                var cIm = Vector128.Lerp(im, cInitIm, cImLerpParamToConst);
+                var cRe = Vector128.Lerp(cInitRe, re, cReLerpConstToParam);
+                var cIm = Vector128.Lerp(cInitIm, im, cImLerpConstToParam);
                 var iterationVector = Vector128<int>.Zero;
 
                 for (int i = 0; i < ctx.MaxIterations; i++)
@@ -475,7 +475,7 @@ public partial class MainWindow : Window
     
     private void LerpSliderCRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _ctx.CReLerpParamToConst = (float)e.NewValue;
+        _ctx.CReLerpConstToParam = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -483,7 +483,7 @@ public partial class MainWindow : Window
     
     private void LerpSliderCIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
-        _ctx.CImLerpParamToConst = (float)e.NewValue;
+        _ctx.CImLerpConstToParam = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);

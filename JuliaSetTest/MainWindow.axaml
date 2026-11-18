@@ -83,14 +83,14 @@
                             Value="0"
                             ValueChanged="LerpSliderZIm_OnValueChanged" />
                 
-                    <TextBlock x:Name="PagtabokC" Text="C (PARAM to CONST)" />
+                    <TextBlock x:Name="PagtabokC" Text="C (CONST to PARAM)" />
                     <TextBlock Text="cRe" />
                     <Slider x:Name="LerpSliderCRe"
                             Minimum="0"
                             TickFrequency="0.00000001"
                             IsSnapToTickEnabled="True"
                             Maximum="1"
-                            Value="0"
+                            Value="1"
                             ValueChanged="LerpSliderCRe_OnValueChanged" />
                     
                     <TextBlock Text="cIm" />
@@ -99,7 +99,7 @@
                             TickFrequency="0.00000001"
                             IsSnapToTickEnabled="True"
                             Maximum="1"
-                            Value="0"
+                            Value="1"
                             ValueChanged="LerpSliderCIm_OnValueChanged" />
                 </StackPanel>
 
