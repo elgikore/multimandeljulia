@@ -365,3 +365,7 @@ private static readonly Dictionary<string, Func<float, float, float, float, floa
     // { "Eggholder", EscapeCriteria.EggholderFunction },
     // { "EuclideanZtoC", EscapeCriteria.EuclideanDistZtoC },
 };
+
+// [MethodImpl(MethodImplOptions.AggressiveInlining)]
+// // EuclideanDist = DeaneucliDist (DEE-an-NU-kli)
+// public static float DeaneucliDist(float zRe, float zIm, float cRe, float cIm) => zRe * zRe - zIm * zIm;
