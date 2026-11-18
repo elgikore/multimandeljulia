@@ -166,36 +166,36 @@
                 <ComboBox Name="PanukdananComboBox" SelectedIndex="0" 
                           SelectionChanged="SelectingItemsControl_OnSelectionChanged">
                     <ComboBoxItem Content="Yuklijano" Tag="Euclidean"/>
-                    <ComboBoxItem Content="Janoyukli" Tag="Deaneucli"/>
+                    <!-- <ComboBoxItem Content="Janoyukli" Tag="Deaneucli"/> -->
                     <ComboBoxItem Content="Manhatan" Tag="Manhattan"/>
                     <ComboBoxItem Content="Chebisyebe" Tag="Chebyshev"/>
-                    <ComboBoxItem Content="Halitukon" Tag="Quadratic"/>
-                    <ComboBoxItem Content="Ponkare" Tag="Poincare"/>
-                    <ComboBoxItem Content="Baliliras" Tag="Atan2"/>
-                    <ComboBoxItem Content="Pilopiloihap" Tag="Factorial"/>
-                    <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/>
-                    <ComboBoxItem Content="Entropinggikankapares" Tag="BCE"/>
-                    <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/>
-                    <ComboBoxItem Content="Eslayde" Tag="Hinge" />
-                    <ComboBoxItem Content="Pagkaminghamlusngo" Tag="Mingham" />
-                    <ComboBoxItem Content="Aberayjihang Pagkaulahibuad" Tag="MSE" />
-                    <ComboBoxItem Content="Kanbera" Tag="Canberra" />
-                    <ComboBoxItem Content="Bine" Tag="Binet" />
-                    <ComboBoxItem Content="Kasangi-kaapil" Tag="IoU" />
-                    <ComboBoxItem Content="Pwason" Tag="Poisson" />
-                    <ComboBoxItem Content="Dise" Tag="Dice" />
-                    <ComboBoxItem Content="Hinaytanos" Tag="Softmax" />
-                    <ComboBoxItem Content="Pagkakontra" Tag="Contrastive" />
-                    <ComboBoxItem Content="Pagkadiamgid-saineko (kosain?)" Tag="SinecoDissimilarity" />
-                    <ComboBoxItem Content="Bine (Tibuok)" Tag="BinetComplete" />
-                    <ComboBoxItem Content="Padoban" Tag="Padovan" />
-                    <ComboBoxItem Content="Pehan" Tag="Perrin" />
-                    <ComboBoxItem Content="Pel" Tag="Pell" />
-                    <ComboBoxItem Content="Rastrijin" Tag="Rastrigin" />
-                    <ComboBoxItem Content="Kriwanke" Tag="Griewank" />
-                    <ComboBoxItem Content="Kriwanke (Dihamis)" Tag="RoughGriewank" />
-                    <ComboBoxItem Content="Gatawgatawnon" Tag="Eggholder" />
-                    <ComboBoxItem Content="Yuklijano (Z to C)" Tag="EuclideanZtoC"/>
+                    <!-- <ComboBoxItem Content="Halitukon" Tag="Quadratic"/> -->
+                    <!-- <ComboBoxItem Content="Ponkare" Tag="Poincare"/> -->
+                    <!-- <ComboBoxItem Content="Baliliras" Tag="Atan2"/> -->
+                    <!-- <ComboBoxItem Content="Pilopiloihap" Tag="Factorial"/> -->
+                    <!-- <ComboBoxItem Content="X lab-a Y" Tag="XPowY"/> -->
+                    <!-- <ComboBoxItem Content="Entropinggikankapares" Tag="BCE"/> -->
+                    <!-- <ComboBoxItem Content="Kalahiamprobabilidistro" Tag="KL"/> -->
+                    <!-- <ComboBoxItem Content="Eslayde" Tag="Hinge" /> -->
+                    <!-- <ComboBoxItem Content="Pagkaminghamlusngo" Tag="Mingham" /> -->
+                    <!-- <ComboBoxItem Content="Aberayjihang Pagkaulahibuad" Tag="MSE" /> -->
+                    <!-- <ComboBoxItem Content="Kanbera" Tag="Canberra" /> -->
+                    <!-- <ComboBoxItem Content="Bine" Tag="Binet" /> -->
+                    <!-- <ComboBoxItem Content="Kasangi-kaapil" Tag="IoU" /> -->
+                    <!-- <ComboBoxItem Content="Pwason" Tag="Poisson" /> -->
+                    <!-- <ComboBoxItem Content="Dise" Tag="Dice" /> -->
+                    <!-- <ComboBoxItem Content="Hinaytanos" Tag="Softmax" /> -->
+                    <!-- <ComboBoxItem Content="Pagkakontra" Tag="Contrastive" /> -->
+                    <!-- <ComboBoxItem Content="Pagkadiamgid-saineko (kosain?)" Tag="SinecoDissimilarity" /> -->
+                    <!-- <ComboBoxItem Content="Bine (Tibuok)" Tag="BinetComplete" /> -->
+                    <!-- <ComboBoxItem Content="Padoban" Tag="Padovan" /> -->
+                    <!-- <ComboBoxItem Content="Pehan" Tag="Perrin" /> -->
+                    <!-- <ComboBoxItem Content="Pel" Tag="Pell" /> -->
+                    <!-- <ComboBoxItem Content="Rastrijin" Tag="Rastrigin" /> -->
+                    <!-- <ComboBoxItem Content="Kriwanke" Tag="Griewank" /> -->
+                    <!-- <ComboBoxItem Content="Kriwanke (Dihamis)" Tag="RoughGriewank" /> -->
+                    <!-- <ComboBoxItem Content="Gatawgatawnon" Tag="Eggholder" /> -->
+                    <!-- <ComboBoxItem Content="Yuklijano (Z to C)" Tag="EuclideanZtoC"/> -->
                 </ComboBox>
                 
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />
