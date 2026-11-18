@@ -1,0 +1,91 @@
+// private unsafe void MultiMandelJulia(FractalContext context)
+    // {
+    //     var ctx = context;
+    //     var criteria = ctx.Criteria ?? EscapeCriteria.EuclideanDist;
+    //     
+    //     float centerX =  0.0f + ctx.OffsetX; 
+    //     float centerY =  0.0f - ctx.OffsetY;
+    //     float halfWidth  = (2.5f / ctx.ZoomFactor) * 0.5f;
+    //     float halfHeight = (2.5f / ctx.ZoomFactor) * 0.5f;
+    //     
+    //     int height = (int)_bitmap.Size.Height;
+    //     int width  = (int)_bitmap.Size.Width;
+    //     
+    //     // Precalculated vectors before loop
+    //     var xMin = Vector128.Create(centerX - halfWidth);
+    //     var xMax = Vector128.Create(centerX + halfWidth);
+    //     var yMin = Vector128.Create(centerY - halfHeight);
+    //     var yMax = Vector128.Create(centerY + halfHeight);
+    //     var invHeight = Vector128.Create(1f / height);
+    //     var invWidth = Vector128.Create(1f / width);
+    //     var deltaYDist = yMax - yMin;
+    //     var deltaXDist = xMax - xMin;
+    //     var zInitRe = Vector128.Create(ctx.ZInitRe);
+    //     var zInitIm = Vector128.Create(ctx.ZInitIm);
+    //     var cInitRe = Vector128.Create(ctx.CInitRe);
+    //     var cInitIm = Vector128.Create(ctx.CInitIm);
+    //     var zReLerpConstToParam = Vector128.Create(ctx.ZReLerpConstToParam);
+    //     var zImLerpConstToParam = Vector128.Create(ctx.ZImLerpConstToParam);
+    //     var cReLerpParamToConst = Vector128.Create(ctx.CReLerpParamToConst);
+    //     var cImLerpParamToConst = Vector128.Create(ctx.CImLerpParamToConst);
+    //     
+    //     using var buffer = _bitmap.Lock();
+    //     uint* ptr = (uint*)buffer.Address;
+    //     int stride = buffer.RowBytes / sizeof(uint);
+    //     
+    //     Parallel.For((long)0, height, py =>
+    //     {
+    //         var im = Vector128.FusedMultiplyAdd(
+    //             Vector128.Create((float)py) * invHeight,
+    //             deltaYDist,
+    //             yMin
+    //         );
+    //         
+    //         // No need for edge case handling of vectorization because the internal resolution is always a 
+    //         // multiple of 4
+    //         for (int px = 0; px < width; px += Vector128<float>.Count)
+    //         {
+    //             float pxFloat = px;
+    //             
+    //             var pxVector = Vector128.Create(
+    //                 pxFloat, 
+    //                 pxFloat + 1, 
+    //                 pxFloat + 2, 
+    //                 pxFloat + 3);
+    //             
+    //             var re = Vector128.FusedMultiplyAdd(
+    //                  pxVector * invWidth,
+    //                 deltaXDist,
+    //                 xMin
+    //             );
+    //             
+    //             // NOTES:
+    //             // One lerp slider for all = Simple Mandelbrot (0) to Julia (1)
+    //             //
+    //             // Re (zRe, cRe) and Im (zIm, cIm) slider = Shearing if not (0, 0) [Mandelbrot] or (1, 1) [Julia]
+    //             //
+    //             // All four separate sliders = Hyperplane shearing if not (0, 0, 0, 0) [Mandelbrot] or
+    //             // (1, 1, 1, 1) [Julia]
+    //             
+    //             var zRe = Vector128.Lerp(zInitRe, re, zReLerpConstToParam);
+    //             var zIm = Vector128.Lerp(zInitIm, im, zImLerpConstToParam);
+    //             var cRe = Vector128.Lerp(re, cInitRe, cReLerpParamToConst);
+    //             var cIm = Vector128.Lerp(im, cInitIm, cImLerpParamToConst);
+    //             
+    //             // int iteration = 0;
+    //             //
+    //             // while ((ctx.CriteriaCoeff * criteria(zRe, zIm, cRe, cIm) <= ctx.EscapeThreshold) 
+    //             //        && iteration < ctx.MaxIterations)
+    //             // {
+    //             //     float zReNext = (ctx.Alpha * zRe * zRe) - (ctx.Alpha * zIm * zIm) + (ctx.Beta * cRe);
+    //             //     zIm = 2.0f * ctx.Alpha * zRe * zIm + (ctx.Beta * cIm);
+    //             //     zRe = zReNext;
+    //             //     iteration++;
+    //             // }
+    //             
+    //             // uint color = ToRgbaHex(iteration, ctx.MaxIterations, px, (int)py, ctx.GammaCorrection);
+    //             //
+    //             // ptr[(int)py * stride + px] = color;
+    //         }
+    //     });
+    // }
