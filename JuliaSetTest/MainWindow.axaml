@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:system="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d" Width="920" Height="640"
         x:Class="JuliaSetTest.MainWindow"
         Title="JuliaSetTest">
@@ -130,12 +131,12 @@
                         ValueChanged="KalamdaganSlider_OnValueChanged" />
                 
                 <TextBlock x:Name="ResolusyongNatural" Text="Resolusyong Natural: 256" />
-                <NumericUpDown Name="ResolusyongNaturalSpinner"
-                               Value="256"
-                               Minimum="128"
-                               Maximum="640"
-                               Increment="1"
-                               ValueChanged="ResolusyongLoobSpinner_OnValueChanged" />
+                <ComboBox Name="ResolusyongNaturalSelection" SelectedIndex="1" SelectionChanged="ResolusyongNaturalSelection_OnSelectionChanged">
+                    <system:Int32>128</system:Int32>
+                    <system:Int32>256</system:Int32>
+                    <system:Int32>512</system:Int32>
+                    <system:Int32>640</system:Int32>
+                </ComboBox>
                 
                 <TextBlock x:Name="PakasA" Text="PakasA: 1" />
                 <NumericUpDown Name="PakasASpinner"

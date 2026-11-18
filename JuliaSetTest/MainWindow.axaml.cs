@@ -256,25 +256,6 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 
-    private void ResolusyongLoobSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
-    {
-        int newVal = (int)e.NewValue!;
-        ResolusyongNatural.Text = $"Resolusyong Natural: {newVal}";
-        _size = newVal;
-        
-        _bitmap = new WriteableBitmap(
-            new PixelSize(_size, _size),
-            new Vector(96, 96),
-            PixelFormat.Rgba8888,
-            AlphaFormat.Premul
-        );
-        
-        MyImageControl.Source = _bitmap;
-
-        MultiMandelJulia(_ctx);
-        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
-    }
-
     private void PakasASpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
         _ctx.Alpha = (float)e.NewValue!;
@@ -778,11 +759,11 @@ public partial class MainWindow : Window
         viewportX /= control!.Bounds.Width;
         viewportY /= control!.Bounds.Height;
 
-        var width = ResolusyongNaturalSpinner.Value!;
-        var height = ResolusyongNaturalSpinner.Value!;
+        var width = _bitmap.Size.Width;
+        var height = _bitmap.Size.Height;
 
-        float actualX = (float)(viewportX * (double)width);
-        float actualY = (float)(viewportY * (double)height);
+        float actualX = (float)(viewportX * width);
+        float actualY = (float)(viewportY * height);
 
         float exponent = (float)PagkaduolSlider.Value;
         float centerX =  0.0f + (float)PainsimaXSpinner.Value!; 
@@ -796,8 +777,8 @@ public partial class MainWindow : Window
         float ymin = centerY - halfHeight;
         float ymax = centerY + halfHeight;
         
-        float invHeight = (float)(1m / height);
-        float invWidth = (float)(1m / width);
+        float invHeight = (float)(1 / height);
+        float invWidth = (float)(1 / width);
         
         float im = ymin + (actualY * invHeight) * (ymax - ymin);
         float re = xmin + (actualX * invWidth) * (xmax - xmin);
@@ -816,5 +797,26 @@ public partial class MainWindow : Window
         SanginiphanCSpinner.Value = (decimal)_ctx.CInitIm;
         SangiphanZSpinner.Value = (decimal)_ctx.ZInitRe;
         SanginiphanZSpinner.Value = (decimal)_ctx.ZInitIm;
+    }
+
+    private void ResolusyongNaturalSelection_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ResolusyongNaturalSelection?.SelectedItem is not int item) return;
+        
+        ResolusyongNatural.Text = $"Resolusyong Natural: {item}";
+        
+        _size = item;
+        
+        _bitmap = new WriteableBitmap(
+            new PixelSize(_size, _size),
+            new Vector(96, 96),
+            PixelFormat.Rgba8888,
+            AlphaFormat.Premul
+        );
+        
+        MyImageControl.Source = _bitmap;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
     }
 }
