@@ -216,8 +216,8 @@ public partial class MainWindow : Window
                     // Actual calc.
                     // Convert to polar: r = sqrt(x^2 + y^2), which is basically Vector128.Hypot(x, y)
                     // Alpha and beta are constants, so no need to put in the hot loop
-                    var zPolar = Vector128.Hypot(zRe, zIm);
-                    var cPolar = Vector128.Hypot(cRe, cIm);
+                    var zPolar = CustomMath.Hypot(zRe, zIm);
+                    var cPolar = CustomMath.Hypot(cRe, cIm);
                     
                     // Convert to angle: theta = atan2(y, x)
                     // Alpha and beta are constants, so no need to put in the hot loop

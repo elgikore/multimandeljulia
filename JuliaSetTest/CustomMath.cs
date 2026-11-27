@@ -219,4 +219,10 @@ public static class CustomMath
             Vector128.FusedMultiplyAdd(exponent, logOf2, logMantissa)
         );
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector128<float> Hypot(Vector128<float> x, Vector128<float> y)
+    {
+        return Vector128.Sqrt(Vector128.FusedMultiplyAdd(x, x, y * y));
+    }
 }
