@@ -11,6 +11,7 @@ class Program
         // BenchmarkRunner.Run<AtanTests>();
         // BenchmarkRunner.Run<Atan2Tests>();
         // BenchmarkRunner.Run<LogTests>();
-        BenchmarkRunner.Run<GeneralizedMandelbrotTests>();
+        // BenchmarkRunner.Run<GeneralizedMandelbrotTests>();
+        BenchmarkRunner.Run<HypotTests>();
     }
 }
