@@ -14,24 +14,24 @@
                 <TextBlock x:Name="PainsimaX" Text="Painsima-X: 0" />
                 <NumericUpDown Name="PainsimaXSpinner"
                                Value="0.0"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PainsimaXSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PainsimaY" Text="Painsima-Y: 0" />
                 <NumericUpDown Name="PainsimaYSpinner"
                                Value="0.0"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PainsimaYSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="SangiphanZ" Text="SangiphanZ: 0" />
                 <NumericUpDown Name="SangiphanZSpinner"
                                Value="0"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="SangiphanZSpinner_OnValueChanged"
                 />
@@ -39,8 +39,8 @@
                 <TextBlock x:Name="SanginiphanZ" Text="SanginiphanZ: 0" />
                 <NumericUpDown Name="SanginiphanZSpinner"
                                Value="0"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="SanginiphanZSpinner_OnValueChanged"
                 />
@@ -48,16 +48,16 @@
                 <TextBlock x:Name="SangiphanC" Text="SangiphanC: 0" />
                 <NumericUpDown Name="SangiphanCSpinner"
                                Value="0.24"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="SangiphanCSpinner_OnValueChanged" />
 
                 <TextBlock x:Name="SanginiphanC" Text="SanginiphanC: 0" />
                 <NumericUpDown Name="SanginiphanCSpinner"
                                Value="0.56"
-                               Minimum="-2.0"
-                               Maximum="2.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="SanginiphanCSpinner_OnValueChanged" />
                 
@@ -141,88 +141,88 @@
                 <TextBlock x:Name="ZLabARe" Text="Z Lab-a Re: 2" />
                 <NumericUpDown Name="ZLabAReSpinner"
                                Value="2.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="ZLabAReSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="ZLabAIm" Text="Z Lab-a Im: 0" />
                 <NumericUpDown Name="ZLabAImSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="ZLabAImSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="CLabARe" Text="C Lab-a Re: 1" />
-                <NumericUpDown Name="CLabAReSpinner"
+                <NumericUpDown Name ="CLabAReSpinner"
                                Value="1.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="CLabAReSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="CLabAIm" Text="C Lab-a Im: 0" />
                 <NumericUpDown Name="CLabAImSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="CLabAImSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasARe" Text="PakasARe: 1" />
                 <NumericUpDown Name="PakasAReSpinner"
                                Value="1.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasAReSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasAIm" Text="PakasAIm: 0" />
                 <NumericUpDown Name="PakasAImSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasAImSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasBRe" Text="PakasBRe: 1" />
                 <NumericUpDown Name="PakasBReSpinner"
                                Value="1.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasBReSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasBIm" Text="PakasBIm: 0" />
                 <NumericUpDown Name="PakasBImSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasBImSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasGRe" Text="PakasGRe: 0" />
                 <NumericUpDown Name="PakasGReSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasGReSpinner_OnValueChanged" />
                 
                 <TextBlock x:Name="PakasGIm" Text="PakasGIm: 0" />
                 <NumericUpDown Name="PakasGImSpinner"
                                Value="0.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasGImSpinner_OnValueChanged"/>
                 
                 <TextBlock x:Name="Gawasanan" Text="Gawasanan: 4" />
                 <NumericUpDown Name="GawasananSpinner"
                                Value="4.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="GawasananSpinner_OnValueChanged"/>
                 
@@ -265,8 +265,8 @@
                 <TextBlock x:Name="PakasPanukdanan" Text="Pakas (Panukdanan): 1" />
                 <NumericUpDown Name="PakasPanukdananSpinner"
                                Value="1.0"
-                               Minimum="-100.0"
-                               Maximum="100.0"
+                               Minimum="-2048.0"
+                               Maximum="2048.0"
                                Increment="0.00000001"
                                ValueChanged="PakasPanukdananSpinner_OnValueChanged" />
             </StackPanel>

@@ -106,10 +106,6 @@ public partial class MainWindow : Window
         // criteria functions
         public unsafe delegate*<Vector128<float>, Vector128<float>, Vector128<float>, Vector128<float>, Vector128<float>> Criteria { get; set; } = null;
         public float GammaCorrection { get; set; } = 1;
-        
-
-
-        // Exponents later will be made
     }
     
     private unsafe void MultiMandelJulia(FractalContext context)
@@ -245,7 +241,6 @@ public partial class MainWindow : Window
                     // Because of Euler formula, no need to Exp, because when you convert it back to Cartesian form,
                     // the exponent in Exp (Euler), not e also, is the angle
                     // Euler's formula: e^(theta i) = cos(theta) + i sin(theta)
-                    
                     var phase1 = Vector128.FusedMultiplyAdd(zExponentIm, CustomMath.Ln(zPolar),
                             Vector128.FusedMultiplyAdd(zExponentRe, zTheta, alphaTheta));
                     

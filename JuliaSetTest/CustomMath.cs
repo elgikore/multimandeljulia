@@ -112,7 +112,7 @@ public static class CustomMath
         // Constants
         var pi = Vector128.Create(MathF.PI);
         var zero = Vector128<float>.Zero;
-        var divisionByZeroProtection = Vector128.Create(1e-6f);
+        var divisionByZeroProtection = Vector128.Create(1e-7f);
         
         // Prevent division by zero by directly adding without a condition
         // Since we never hit zero because of epsilon, no need to handle x == 0 cases -- speed tradeoff
@@ -168,7 +168,7 @@ public static class CustomMath
     public static Vector128<float> Ln(Vector128<float> x)
     {
         // Float manipulation constants
-        var undefinedErrProtection = Vector128.Create(1e-6f);
+        var undefinedErrProtection = Vector128.Create(1e-7f);
         var exponentMask = Vector128.Create(0xFF); // 255
         var mantissaMask = Vector128.Create(0x7FFFFF); // 2^23 - 1 (8,388,607)
         var mantissaExpLimit = Vector128.Create(0x3F800000); // 1,065,353,216 (almost 2^30); forces exponent
