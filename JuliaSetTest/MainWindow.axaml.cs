@@ -82,8 +82,8 @@ public partial class MainWindow : Window
         public float ZInitIm { get; set; } = 0;
         public float CInitRe { get; set; } = 0;
         public float CInitIm { get; set; } = 0;
-        public float ZExponentRe { get; set; } = 2;
-        public float ZExponentIm { get; set; } = 0;
+        public float ZInitExponentRe { get; set; } = 2;
+        public float ZInitExponentIm { get; set; } = 0;
         public float CExponentRe { get; set; } = 1;
         public float CExponentIm { get; set; } = 0;
         public float AlphaRe { get; set; } = 1;
@@ -97,6 +97,8 @@ public partial class MainWindow : Window
         public float ZImLerpConstToParam { get; set; } = 0;
         public float CReLerpConstToParam { get; set; } = 1;
         public float CImLerpConstToParam { get; set; } = 1;
+        public float ZExponentReLerpConstToParam { get; set; } = 0;
+        public float ZExponentImLerpConstToParam { get; set; } = 0;
         public float ZoomFactor { get; set; } = 0.0f;
         public int MaxIterations { get; set; } = 100;
         public float EscapeThreshold { get; set; } = 4.0f;
@@ -148,6 +150,8 @@ public partial class MainWindow : Window
         var zImLerpConstToParam = Vector128.Create(ctx.ZImLerpConstToParam);
         var cReLerpConstToParam = Vector128.Create(ctx.CReLerpConstToParam);
         var cImLerpConstToParam = Vector128.Create(ctx.CImLerpConstToParam);
+        var zExponentReLerpConstToParam = Vector128.Create(ctx.ZExponentReLerpConstToParam);
+        var zExponentImLerpConstToParam = Vector128.Create(ctx.ZExponentImLerpConstToParam);
         var criteriaCoeff = Vector128.Create(ctx.CriteriaCoeff);
         var alphaRe = Vector128.Create(ctx.AlphaRe);
         var alphaIm = Vector128.Create(ctx.AlphaIm);
@@ -155,8 +159,8 @@ public partial class MainWindow : Window
         var betaIm = Vector128.Create(ctx.BetaIm);
         var gammaRe = Vector128.Create(ctx.GammaRe);
         var gammaIm = Vector128.Create(ctx.GammaIm);
-        var zExponentRe = Vector128.Create(ctx.ZExponentRe);
-        var zExponentIm = Vector128.Create(ctx.ZExponentIm);
+        var zInitExponentRe = Vector128.Create(ctx.ZInitExponentRe);
+        var zInitExponentIm = Vector128.Create(ctx.ZInitExponentIm);
         var cExponentRe = Vector128.Create(ctx.CExponentRe);
         var cExponentIm = Vector128.Create(ctx.CExponentIm);
         
@@ -199,6 +203,8 @@ public partial class MainWindow : Window
                 var zIm = Vector128.Lerp(zInitIm, im, zImLerpConstToParam);
                 var cRe = Vector128.Lerp(cInitRe, re, cReLerpConstToParam);
                 var cIm = Vector128.Lerp(cInitIm, im, cImLerpConstToParam);
+                var zExponentRe = Vector128.Lerp(zInitExponentRe, re, zExponentReLerpConstToParam);
+                var zExponentIm = Vector128.Lerp(zInitExponentIm, im, zExponentImLerpConstToParam);
                 var iterationVector = Vector128<int>.Zero;
 
                 for (int i = 0; i < ctx.MaxIterations; i++)
@@ -567,8 +573,8 @@ public partial class MainWindow : Window
         float ymin = centerY - halfHeight;
         float ymax = centerY + halfHeight;
         
-        float invHeight = (float)(1 / height);
-        float invWidth = (float)(1 / width);
+        float invHeight = (float)(1f / height);
+        float invWidth = (float)(1f / width);
         
         float im = ymin + (actualY * invHeight) * (ymax - ymin);
         float re = xmin + (actualX * invWidth) * (xmax - xmin);
@@ -651,8 +657,8 @@ public partial class MainWindow : Window
 
     private void ZLabAReSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        _ctx.ZExponentRe = (float)e.NewValue!;
-        ZLabARe.Text = $"Z Lab-a Re: {_ctx.ZExponentRe}";
+        _ctx.ZInitExponentRe = (float)e.NewValue!;
+        ZLabARe.Text = $"Z Lab-a Re: {_ctx.ZInitExponentRe}";
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -660,8 +666,8 @@ public partial class MainWindow : Window
 
     private void ZLabAImSpinner_OnValueChanged(object? sender, NumericUpDownValueChangedEventArgs e)
     {
-        _ctx.ZExponentIm = (float)e.NewValue!;
-        ZLabAIm.Text = $"Z Lab-a Im: {_ctx.ZExponentIm}";
+        _ctx.ZInitExponentIm = (float)e.NewValue!;
+        ZLabAIm.Text = $"Z Lab-a Im: {_ctx.ZInitExponentIm}";
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
@@ -680,6 +686,22 @@ public partial class MainWindow : Window
     {
         _ctx.CExponentIm = (float)e.NewValue!;
         CLabAIm.Text = $"C Lab-a Im: {_ctx.CExponentIm}";
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void LerpSliderZExponentRe_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        _ctx.ZExponentReLerpConstToParam = (float)e.NewValue;
+        
+        MultiMandelJulia(_ctx);
+        Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);
+    }
+
+    private void LerpSliderZExponentIm_OnValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        _ctx.ZExponentImLerpConstToParam = (float)e.NewValue;
         
         MultiMandelJulia(_ctx);
         Dispatcher.UIThread.Post(MyImageControl.InvalidateVisual);

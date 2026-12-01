@@ -101,6 +101,25 @@
                             Maximum="1"
                             Value="1"
                             ValueChanged="LerpSliderCIm_OnValueChanged" />
+                    
+                    <TextBlock x:Name="PagtabokZExponent" Text="ZExponent (CONST to PARAM)" />
+                    <TextBlock Text="ZExponentRe" />
+                    <Slider x:Name="LerpSliderZExponentRe"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderZExponentRe_OnValueChanged"/>
+                    
+                    <TextBlock Text="ZExponentIm" />
+                    <Slider x:Name="LerpSliderZExponentIm"
+                            Minimum="0"
+                            TickFrequency="0.00000001"
+                            IsSnapToTickEnabled="True"
+                            Maximum="1"
+                            Value="0"
+                            ValueChanged="LerpSliderZExponentIm_OnValueChanged" />
                 </StackPanel>
 
                 <TextBlock x:Name="Pagkaduol" Text="Pagkaduol: 10^-0" />
