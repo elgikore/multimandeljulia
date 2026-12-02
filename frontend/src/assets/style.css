@@ -8,6 +8,9 @@
 
   /* Common borders */
   --mid-light-border-thin: 1px solid var(--mid-light);
+
+  /* Defaults */
+  --default-border-radius: 9px;
 }
 
 * {
@@ -16,12 +19,10 @@
   font-family: "Jersey 15", sans-serif;
   text-transform: uppercase;
   font-size: 27px; /* unitsPerEm (1350) ÷ (sCapHeight (750) ÷ pixel height of a capital letter (15)) */
+  border-color: var(--darkest);
 }
 
 input {
-  border-color: var(--darkest);
-  border-radius: 9px;
-
   /* Input Sliders */
   &[type="range"] {
     -webkit-appearance: none;
@@ -63,4 +64,22 @@ input {
       border-radius: 0;
     }
   }
+
+  /* Number Inputs */
+  &[type="number"] {
+    border-radius: var(--default-border-radius);
+    -moz-appearance: textfield;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  }
+}
+
+button {
+  border-radius: var(--default-border-radius);
+  padding: 0 8px;
 }
