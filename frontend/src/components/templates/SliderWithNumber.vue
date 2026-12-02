@@ -24,11 +24,17 @@ value.value = props.defaultValue
 
 <template>
   <div>
-    <label :for="labelFormatted">Offset x:</label>
+    <label :for="labelFormatted">{{ label }}</label>
     <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" step="0.0000001" />
     <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value" step="0.0000001" />
   </div>
 </template>
 
 <style scoped>
+div {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  gap: 1rem;
+}
 </style>
