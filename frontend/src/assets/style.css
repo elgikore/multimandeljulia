@@ -12,4 +12,5 @@
   color: var(--darkest);
   font-family: "Jersey 15", sans-serif;
   text-transform: uppercase;
+  font-size: 27px; /* unitsPerEm (1350) ÷ (sCapHeight (750) ÷ pixel height of a capital letter (15)) */
 }
