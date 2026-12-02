@@ -33,12 +33,13 @@ public partial class MainWindow : Window
         15.0f / 16.0f, 7.0f / 16.0f, 13.0f / 16.0f, 5.0f / 16.0f
     ];
     
+    // https://lospec.com/palette-list/nintendo-gameboy-bgb with reajustments
     private static readonly uint[] FourColorPalette =
     [
         // Order: ARGB
         ((uint)255 << 24) | ((uint)32 << 16) | ((uint)24 << 8) | 8, // Darkest
         ((uint)255 << 24) | ((uint)86 << 16) | ((uint)104 << 8) | 52, // Mid-dark
-        ((uint)255 << 24) | ((uint)112 << 16) | ((uint)192 << 8) | 136, // Mid-Light
+        ((uint)255 << 24) | ((uint)144 << 16) | ((uint)176 << 8) | 130, // Mid-Light
         ((uint)255 << 24) | ((uint)208 << 16) | ((uint)248 << 8) | 224, // Lightest
     ];
 
