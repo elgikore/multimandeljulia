@@ -10,6 +10,11 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue';
     documentation
   </p>
   <SliderWithNumber label="Offset X" />
+  <SliderWithNumber label="Offset Y" />
+  <SliderWithNumber label="Z RE" />
+  <SliderWithNumber label="Z IM" />
+  <SliderWithNumber label="C RE" />
+  <SliderWithNumber label="C IM" />
 </template>
 
 <style scoped></style>

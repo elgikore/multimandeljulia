@@ -19,9 +19,9 @@ const props = withDefaults(
 
 const value = defineModel<number>({ default: 0 })
 const labelFormatted = computed(() => convertToKebabCase(props.label))
-
 value.value = props.defaultValue
 
+// Functions
 const increment = () => value.value = Math.min(value.value + 0.0000001, props.max)
 const decrement = () => value.value = Math.max(value.value - 0.0000001, props.min)
 
