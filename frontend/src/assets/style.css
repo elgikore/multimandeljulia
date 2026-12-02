@@ -1,8 +1,13 @@
 :root {
   /* Color Palette from https://lospec.com/palette-list/nintendo-gameboy-bgb with reajustments */
-  --escape-color: rgb(11, 9, 3);
-  --darkest: rgb(32, 24, 8);
+  --escape-color: rgb(3, 9, 11);
+  --darkest: rgb(8, 24, 32);
   --mid-dark: rgb(86, 104, 52);
   --mid-light: rgb(144, 176, 130);
   --lightest: rgb(208, 248, 224);
+}
+
+* {
+  background-color: var(--mid-light);
+  color: var(--darkest);
 }
