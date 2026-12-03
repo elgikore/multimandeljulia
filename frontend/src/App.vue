@@ -39,7 +39,7 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue';
 
   <p></p> <!-- Dummy spacer for now -->
 
-  <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" />
+  <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0"/>
   <SliderWithNumber label="Max Iterations" :min="5" :max="500" :step="1" :default-value="100" />
   <SliderWithNumber label="Gamma Correction" :min="0.15" :max="2" :step="0.05" :default-value="1" />
 </template>

@@ -30,12 +30,10 @@ const increment = () => value.value = Math.min(value.value + props.step, props.m
 const decrement = () => value.value = Math.max(value.value - props.step, props.min)
 
 // Always round off to step decimal places and clamp
-watch(value, (newVal, oldVal) => {
-  if (newVal == oldVal) return;
-
+watch(value, () => {
   // Log10 determines the exponent ("number of places"), round down, and remove negative sign for decimals
   // It is either 0 or lower since this only deals with decimal places
-  const decimalPlaces = Math.min(0, Math.abs(Math.floor(Math.log10(props.step))))
+  const decimalPlaces = Math.max(0, Math.abs(Math.floor(Math.log10(props.step))))
 
   value.value = clamp(Number(value.value.toFixed(decimalPlaces)), props.min, props.max)
 })
