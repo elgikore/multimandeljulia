@@ -9,35 +9,41 @@ const props = withDefaults(
     min?: number
     max?: number
     defaultValue?: number
+    step?: number
   }>(),
   {
     min: -100,
     max: 100,
-    defaultValue: 0
+    defaultValue: 0,
+    step: 0.0000001
   }
 )
 
 const value = defineModel<number>({ default: 0 })
 const labelFormatted = computed(() => convertToKebabCase(props.label))
-value.value = props.defaultValue
+
+// Make sure that if default value is not defined, the default value shouldnt be higher or lower than min or max
+value.value = clamp(props.defaultValue, props.min, props.max)
 
 // Functions
-const increment = () => value.value = Math.min(value.value + 0.0000001, props.max)
-const decrement = () => value.value = Math.max(value.value - 0.0000001, props.min)
+const increment = () => value.value = Math.min(value.value + props.step, props.max)
+const decrement = () => value.value = Math.max(value.value - props.step, props.min)
 
-// Always round off to 7 decimal places and clamp
+// Always round off to step decimal places and clamp
 watch(value, () => {
-  value.value = clamp(Number(value.value.toFixed(7)), props.min, props.max)
+  const decimalPlaces = Math.abs(Math.floor(Math.log10(props.step)))
+
+  value.value = clamp(Number(value.value.toFixed(decimalPlaces)), props.min, props.max)
 })
 </script>
 
 <template>
   <div class="main-label">
     <label :for="labelFormatted">{{ label }}</label>
-    <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" step="0.0000001" />
+    <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" :step="props.step" />
 
     <div class="spinner">
-      <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value" step="0.0000001" />
+      <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value" :step="props.step" />
       <button type="button" @click="increment()">+</button>
       <button type="button" @click="decrement()">-</button>
     </div>
