@@ -16,7 +16,7 @@
 * {
   background-color: var(--lightest);
   color: var(--darkest);
-  font-family: "Jersey 15", sans-serif;
+  font-family: 'Jersey 15', sans-serif;
   text-transform: uppercase;
   font-size: 27px; /* unitsPerEm (1350) ÷ (sCapHeight (750) ÷ pixel height of a capital letter (15)) */
   border-color: var(--darkest);
@@ -24,7 +24,7 @@
 
 input {
   /* Input Sliders */
-  &[type="range"] {
+  &[type='range'] {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -66,7 +66,7 @@ input {
   }
 
   /* Number Inputs */
-  &[type="number"] {
+  &[type='number'] {
     border-radius: var(--default-border-radius);
     -moz-appearance: textfield;
     appearance: textfield;

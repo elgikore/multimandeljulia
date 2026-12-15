@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import SliderWithNumber from './components/templates/SliderWithNumber.vue';
-
+import SliderWithNumber from './components/templates/SliderWithNumber.vue'
 </script>
 
 <template>
@@ -9,39 +8,51 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue';
     Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
     documentation
   </p>
-  <SliderWithNumber label="Offset X" />
-  <SliderWithNumber label="Offset Y" />
-  <SliderWithNumber label="Z RE" />
-  <SliderWithNumber label="Z IM" />
-  <SliderWithNumber label="C RE" />
-  <SliderWithNumber label="C IM" />
 
-  <p></p> <!-- Dummy spacer for now -->
+  <div class="tab-content">
+    <div class="zc">
+      <SliderWithNumber label="Z RE" />
+      <SliderWithNumber label="Z IM" />
+      <SliderWithNumber label="C RE" />
+      <SliderWithNumber label="C IM" />
+    </div>
 
-  <SliderWithNumber label="Alpha RE" />
-  <SliderWithNumber label="Alpha IM" />
-  <SliderWithNumber label="Beta RE" />
-  <SliderWithNumber label="Beta IM" />
-  <SliderWithNumber label="Gamma RE" />
-  <SliderWithNumber label="Gamma IM" />
+    <div class="coeff">
+      <SliderWithNumber label="Alpha RE" />
+      <SliderWithNumber label="Alpha IM" />
+      <SliderWithNumber label="Beta RE" />
+      <SliderWithNumber label="Beta IM" />
+      <SliderWithNumber label="Gamma RE" />
+      <SliderWithNumber label="Gamma IM" />
+    </div>
 
-  <p></p> <!-- Dummy spacer for now -->
+    <div class="exponent">
+      <SliderWithNumber label="Z Exponent RE" />
+      <SliderWithNumber label="Z Exponent IM" />
+      <SliderWithNumber label="C Exponent RE" />
+      <SliderWithNumber label="C Exponent IM" />
+    </div>
 
-  <SliderWithNumber label="Z Exponent RE" />
-  <SliderWithNumber label="Z Exponent IM" />
-  <SliderWithNumber label="C Exponent RE" />
-  <SliderWithNumber label="C Exponent IM" />
+    <div class="bailout">
+      <SliderWithNumber label="Bailout^2" />
+      <SliderWithNumber label="Esc. Criteria Coeff." />
+    </div>
 
-  <p></p> <!-- Dummy spacer for now -->
-
-  <SliderWithNumber label="Bailout^2" />
-  <SliderWithNumber label="Esc. Criteria Coeff." />
-
-  <p></p> <!-- Dummy spacer for now -->
-
-  <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0"/>
-  <SliderWithNumber label="Max Iterations" :min="5" :max="500" :step="1" :default-value="100" />
-  <SliderWithNumber label="Gamma Correction" :min="0.15" :max="2" :step="0.05" :default-value="1" />
+    <div class="view">
+      <SliderWithNumber label="Offset X" />
+      <SliderWithNumber label="Offset Y" />
+      <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0" />
+      <SliderWithNumber label="Max Iterations" :min="1" :max="500" :step="1" :default-value="100" />
+      <SliderWithNumber label="Gamma Correction" :min="0.15" :max="2" :step="0.05" :default-value="1" />
+    </div>
+  </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.main-label {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+</style>

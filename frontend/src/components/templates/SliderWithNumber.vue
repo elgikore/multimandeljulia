@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { clamp } from '@/helpers/clamp';
-import { convertToKebabCase } from '@/helpers/ConvertToKebabCase';
-import { computed, watch } from 'vue';
+import { clamp } from '@/helpers/clamp'
+import { convertToKebabCase } from '@/helpers/convertToKebabCase'
+import { computed, watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{
@@ -15,8 +15,8 @@ const props = withDefaults(
     min: -100,
     max: 100,
     defaultValue: 0,
-    step: 0.0000001
-  }
+    step: 0.0000001,
+  },
 )
 
 const value = defineModel<number>({ default: 0 })
@@ -26,8 +26,8 @@ const labelFormatted = computed(() => convertToKebabCase(props.label))
 value.value = clamp(props.defaultValue, props.min, props.max)
 
 // Functions
-const increment = () => value.value = Math.min(value.value + props.step, props.max)
-const decrement = () => value.value = Math.max(value.value - props.step, props.min)
+const increment = () => (value.value = Math.min(value.value + props.step, props.max))
+const decrement = () => (value.value = Math.max(value.value - props.step, props.min))
 
 // Always round off to step decimal places and clamp
 watch(value, () => {
@@ -42,10 +42,11 @@ watch(value, () => {
 <template>
   <div class="main-label">
     <label :for="labelFormatted">{{ label }}</label>
-    <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" :step="props.step" />
+    <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" step="any" />
 
     <div class="spinner">
-      <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value" :step="props.step" />
+      <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value"
+        :step="props.step" />
       <button type="button" @click="increment()">+</button>
       <button type="button" @click="decrement()">-</button>
     </div>
