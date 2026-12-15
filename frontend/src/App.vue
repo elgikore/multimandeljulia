@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import SliderWithNumber from './components/templates/SliderWithNumber.vue'
+
+
+
 </script>
 
 <template>
@@ -9,15 +12,23 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue'
     documentation
   </p>
 
+  <div class="tab-header">
+    <li data-tab-target="#zc">Z&C</li>
+    <li data-tab-target="#coeff">COEFFICIENT</li>
+    <li data-tab-target="#exponent">EXPONENT</li>
+    <li data-tab-target="#bailout">BAILOUT</li>
+    <li data-tab-target="#view">VIEWPORT</li>
+  </div>
+
   <div class="tab-content">
-    <div class="zc">
+    <div id="zc">
       <SliderWithNumber label="Z RE" />
       <SliderWithNumber label="Z IM" />
       <SliderWithNumber label="C RE" />
       <SliderWithNumber label="C IM" />
     </div>
 
-    <div class="coeff">
+    <div id="coeff">
       <SliderWithNumber label="Alpha RE" />
       <SliderWithNumber label="Alpha IM" />
       <SliderWithNumber label="Beta RE" />
@@ -26,19 +37,19 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue'
       <SliderWithNumber label="Gamma IM" />
     </div>
 
-    <div class="exponent">
+    <div id="exponent">
       <SliderWithNumber label="Z Exponent RE" />
       <SliderWithNumber label="Z Exponent IM" />
       <SliderWithNumber label="C Exponent RE" />
       <SliderWithNumber label="C Exponent IM" />
     </div>
 
-    <div class="bailout">
+    <div id="bailout">
       <SliderWithNumber label="Bailout^2" />
       <SliderWithNumber label="Esc. Criteria Coeff." />
     </div>
 
-    <div class="view">
+    <div id="view">
       <SliderWithNumber label="Offset X" />
       <SliderWithNumber label="Offset Y" />
       <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0" />
@@ -54,5 +65,9 @@ import SliderWithNumber from './components/templates/SliderWithNumber.vue'
   grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
   gap: 1rem;
+}
+
+.tab-header>li {
+  font-family: 'Press Start 2P', sans-serif;
 }
 </style>
