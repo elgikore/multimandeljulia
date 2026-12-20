@@ -42,11 +42,27 @@ watch(value, () => {
 <template>
   <div class="main-label">
     <label :for="labelFormatted">{{ label }}</label>
-    <input v-model.number="value" type="range" :id="labelFormatted" :min="min" :max="max" :value="value" step="any" />
+    <input
+      v-model.number="value"
+      type="range"
+      :id="labelFormatted"
+      :min="min"
+      :max="max"
+      :value="value"
+      step="any"
+    />
 
     <div class="spinner">
-      <input v-model.number="value" type="number" :id="labelFormatted" name="price" :min="min" :max="max" :value="value"
-        :step="props.step" />
+      <input
+        v-model.number="value"
+        type="number"
+        :id="labelFormatted"
+        name="price"
+        :min="min"
+        :max="max"
+        :value="value"
+        :step="props.step"
+      />
       <button type="button" @click="increment()">+</button>
       <button type="button" @click="decrement()">-</button>
     </div>

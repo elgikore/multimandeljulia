@@ -55,7 +55,13 @@ const activeTab = ref<TabId>('zc')
       <SliderWithNumber label="Offset Y" />
       <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0" />
       <SliderWithNumber label="Max Iterations" :min="1" :max="500" :step="1" :default-value="100" />
-      <SliderWithNumber label="Gamma Correction" :min="0.15" :max="2" :step="0.05" :default-value="1" />
+      <SliderWithNumber
+        label="Gamma Correction"
+        :min="0.15"
+        :max="2"
+        :step="0.05"
+        :default-value="1"
+      />
     </section>
   </div>
 </template>
@@ -68,7 +74,7 @@ const activeTab = ref<TabId>('zc')
   gap: 1rem;
 }
 
-.tab-header>button {
+.tab-header > button {
   font-family: 'Press Start 2P', sans-serif;
   font-size: 24px;
   padding: 2px 16px;
