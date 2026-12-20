@@ -7,7 +7,8 @@
   --lightest: rgb(208, 248, 224);
 
   /* Common borders */
-  --mid-light-border-thin: 1px solid var(--mid-light);
+  --default-border-size: 2px;
+  --default-border-thin: var(--default-border-size) solid var(--darkest);
 
   /* Defaults */
   --default-border-radius: 9px;
@@ -23,6 +24,8 @@
 }
 
 input {
+  border: var(--default-border-thin);
+
   /* Input Sliders */
   &[type='range'] {
     -webkit-appearance: none;
@@ -49,7 +52,6 @@ input {
       width: 10px;
       height: 16px;
       background: var(--mid-light);
-      border: var(--mid-light-border-thin);
       border-radius: 0;
     }
 
@@ -60,7 +62,6 @@ input {
       height: 16px;
       margin-top: -6px; /* Need to display properly */
       background: var(--mid-light);
-      border: var(--mid-light-border-thin);
       border-radius: 0;
     }
   }
@@ -80,6 +81,13 @@ input {
 }
 
 button {
+  border: var(--default-border-thin);
   border-radius: var(--default-border-radius);
   padding: 0 8px;
+}
+
+canvas {
+  border: var(--default-border-thin);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
