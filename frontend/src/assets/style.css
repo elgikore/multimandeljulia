@@ -85,9 +85,3 @@ button {
   border-radius: var(--default-border-radius);
   padding: 0 8px;
 }
-
-canvas {
-  border: var(--default-border-thin);
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
