@@ -10,12 +10,6 @@ const activeTab = ref<TabId>('zc')
 </script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
-
   <main>
     <section class="main-pane">
       <div class="tab-header">
@@ -67,14 +61,6 @@ const activeTab = ref<TabId>('zc')
 
     <section class="pagtabok-panel">
       <p>RE</p>
-      <PagtabokSlider label="Z" />
-      <PagtabokSlider label="C" />
-      <PagtabokSlider label="Alpha" />
-      <PagtabokSlider label="Beta" />
-      <PagtabokSlider label="Gamma" />
-      <PagtabokSlider label="Z Exponent" />
-      <PagtabokSlider label="C Exponent" />
-
       <p>IM</p>
       <PagtabokSlider label="Z" />
       <PagtabokSlider label="C" />
@@ -83,6 +69,14 @@ const activeTab = ref<TabId>('zc')
       <PagtabokSlider label="Gamma" />
       <PagtabokSlider label="Z Exponent" />
       <PagtabokSlider label="C Exponent" />
+
+      <PagtabokSlider label="Z" :hide-label="true" />
+      <PagtabokSlider label="C" :hide-label="true" />
+      <PagtabokSlider label="Alpha" :hide-label="true" />
+      <PagtabokSlider label="Beta" :hide-label="true" />
+      <PagtabokSlider label="Gamma" :hide-label="true" />
+      <PagtabokSlider label="Z Exponent" :hide-label="true" />
+      <PagtabokSlider label="C Exponent" :hide-label="true" />
     </section>
   </main>
 </template>
@@ -118,20 +112,12 @@ main {
 }
 
 .pagtabok-panel {
+  display: grid;
   grid-area: pagtabok;
 }
 
 
 /* main pane styles */
-/* main slider labels override */
-.main-label {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
-  align-items: center;
-  gap: 1rem;
-  padding-right: 2px;
-}
-
 .tab-header {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
