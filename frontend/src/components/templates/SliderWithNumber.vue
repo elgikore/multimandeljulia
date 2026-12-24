@@ -20,7 +20,8 @@ const props = withDefaults(
 )
 
 const value = defineModel<number>({ default: 0 })
-const labelFormatted = computed(() => convertToKebabCase(props.label))
+const labelFormattedId = computed(() => convertToKebabCase(props.label))
+const labelFormattedIdNum = computed(() => labelFormattedId.value + '-num')
 
 // Make sure that if default value is not defined, the default value shouldnt be higher or lower than min or max
 value.value = clamp(props.defaultValue, props.min, props.max)
@@ -41,28 +42,12 @@ watch(value, () => {
 
 <template>
   <div class="main-label">
-    <label :for="labelFormatted">{{ label }}</label>
-    <input
-      v-model.number="value"
-      type="range"
-      :id="labelFormatted"
-      :min="min"
-      :max="max"
-      :value="value"
-      step="any"
-    />
+    <label :for="labelFormattedId">{{ label }}</label>
+    <input v-model.number="value" type="range" :id="labelFormattedId" :min="min" :max="max" :value="value" step="any" />
 
     <div class="spinner">
-      <input
-        v-model.number="value"
-        type="number"
-        :id="labelFormatted"
-        name="price"
-        :min="min"
-        :max="max"
-        :value="value"
-        :step="props.step"
-      />
+      <input v-model.number="value" type="number" :id="labelFormattedIdNum" name="price" :min="min" :max="max"
+        :value="value" :step="props.step" />
       <button type="button" @click="increment()">+</button>
       <button type="button" @click="decrement()">-</button>
     </div>
@@ -72,9 +57,10 @@ watch(value, () => {
 <style scoped>
 .main-label {
   display: grid;
-  grid-template-columns: repeat(3, max-content);
+  grid-template-columns: 1fr 2fr 1fr;
   align-items: center;
   gap: 1rem;
+  padding-right: 2px;
 }
 
 .spinner {
