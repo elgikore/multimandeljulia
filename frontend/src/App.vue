@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import SliderWithNumber from './components/templates/SliderWithNumber.vue'
 import { pagtabokLabels, pagtabokLabelsId, pagtabokLabelsIdIm } from './scripts/pagtabokLabel.ts'
+import type { PagtabokContext } from './scripts/pagtabokLabel.ts'
 import type { TabId } from './scripts/tabHeader.ts'
 import { tabs } from './scripts/tabHeader.ts'
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 
 // Tab header
 const activeTabMain = ref<TabId>('zc')
 
-// Pagtabok labels
-
+// Contexts
+const pagtabokCtx = reactive<PagtabokContext>({
+  Z: { re: 0, im: 0 },
+  C: { re: 0, im: 0 },
+  Alpha: { re: 0, im: 0 },
+  Beta: { re: 0, im: 0 },
+  Gamma: { re: 0, im: 0 },
+  'Z Exponent': { re: 0, im: 0 },
+  'C Exponent': { re: 0, im: 0 },
+})
 
 </script>
 
@@ -71,8 +80,10 @@ const activeTabMain = ref<TabId>('zc')
 
       <template v-for="(pagtabokLabel, idx) in pagtabokLabels" :key="pagtabokLabel">
         <label :for="pagtabokLabelsId[idx]">{{ pagtabokLabel }}</label>
-        <input type="range" :id="pagtabokLabelsId[idx]" min="0" max="1" value="0" step="0.0000001" />
-        <input type="range" :id="pagtabokLabelsIdIm[idx]" min="0" max="1" value="0" step="0.0000001" />
+        <input v-model.number="pagtabokCtx[pagtabokLabel].re" type="range" :id="pagtabokLabelsId[idx]" min="0" max="1"
+          value="0" step="0.0000001" />
+        <input v-model.number="pagtabokCtx[pagtabokLabel].im" type="range" :id="pagtabokLabelsIdIm[idx]" min="0" max="1"
+          value="0" step="0.0000001" />
       </template>
     </section>
   </main>

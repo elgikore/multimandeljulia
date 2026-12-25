@@ -1,5 +1,4 @@
 import { convertToKebabCase } from '../helpers/convertToKebabCase.ts'
-import type { ComplexNum } from './complexNum.ts'
 
 export const pagtabokLabels = [
   'Z',
@@ -19,4 +18,9 @@ export const pagtabokLabelsId = pagtabokLabels.map((label) => convertToKebabCase
 export const pagtabokLabelsIdIm = pagtabokLabelsId.map((label) => label + '-im')
 
 // For recordkeeping
-export type PagtabokContext = Record<PagtabokParam, ComplexNum>
+interface PagtabokLerpVal {
+  re: number
+  im: number
+}
+
+export type PagtabokContext = Record<PagtabokParam, PagtabokLerpVal>
