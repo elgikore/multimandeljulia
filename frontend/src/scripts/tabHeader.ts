@@ -7,8 +7,8 @@ export interface TabItem {
 
 export const tabs: TabItem[] = [
   { id: 'zc', label: 'Z&C' },
-  { id: 'coeff', label: 'COEFFICIENT' },
-  { id: 'exponent', label: 'EXPONENT' },
-  { id: 'bailout', label: 'BAILOUT' },
-  { id: 'view', label: 'VIEWPORT' },
+  { id: 'coeff', label: 'COEFF' },
+  { id: 'exponent', label: 'EXPON' },
+  { id: 'bailout', label: 'BAIL' },
+  { id: 'view', label: 'VIEWP' },
 ]
