@@ -1,32 +1,36 @@
 <script setup lang="ts">
-import PagtabokSlider from './components/templates/PagtabokSlider.vue'
 import SliderWithNumber from './components/templates/SliderWithNumber.vue'
+import { pagtabokLabels, pagtabokLabelsId, pagtabokLabelsIdIm } from './scripts/pagtabokLabel.ts'
 import type { TabId } from './scripts/tabHeader.ts'
 import { tabs } from './scripts/tabHeader.ts'
 import { ref } from 'vue'
 
 // Tab header
-const activeTab = ref<TabId>('zc')
+const activeTabMain = ref<TabId>('zc')
+
+// Pagtabok labels
+
+
 </script>
 
 <template>
   <main>
     <section class="main-pane">
       <div class="tab-header">
-        <button v-for="tab in tabs" :key="tab.id" type="button" role="tab" @click="activeTab = tab.id">
+        <button v-for="tab in tabs" :key="tab.id" type="button" role="tab" @click="activeTabMain = tab.id">
           {{ tab.label }}
         </button>
       </div>
 
       <div class="tab-content">
-        <section id="zc" v-show="activeTab === 'zc'" role="tabpanel">
+        <section id="zc" v-show="activeTabMain === 'zc'" role="tabpanel">
           <SliderWithNumber label="Z RE" />
           <SliderWithNumber label="Z IM" />
           <SliderWithNumber label="C RE" />
           <SliderWithNumber label="C IM" />
         </section>
 
-        <section id="coeff" v-show="activeTab === 'coeff'" role="tabpanel">
+        <section id="coeff" v-show="activeTabMain === 'coeff'" role="tabpanel">
           <SliderWithNumber label="Alpha RE" />
           <SliderWithNumber label="Alpha IM" />
           <SliderWithNumber label="Beta RE" />
@@ -35,19 +39,19 @@ const activeTab = ref<TabId>('zc')
           <SliderWithNumber label="Gamma IM" />
         </section>
 
-        <section id="exponent" v-show="activeTab === 'exponent'" role="tabpanel">
+        <section id="exponent" v-show="activeTabMain === 'exponent'" role="tabpanel">
           <SliderWithNumber label="Z Exponent RE" />
           <SliderWithNumber label="Z Exponent IM" />
           <SliderWithNumber label="C Exponent RE" />
           <SliderWithNumber label="C Exponent IM" />
         </section>
 
-        <section id="bailout" v-show="activeTab === 'bailout'" role="tabpanel">
+        <section id="bailout" v-show="activeTabMain === 'bailout'" role="tabpanel">
           <SliderWithNumber label="Bailout^2" />
           <SliderWithNumber label="Esc. Criteria Coeff." />
         </section>
 
-        <section id="view" v-show="activeTab === 'view'" role="tabpanel">
+        <section id="view" v-show="activeTabMain === 'view'" role="tabpanel">
           <SliderWithNumber label="Offset X" />
           <SliderWithNumber label="Offset Y" />
           <SliderWithNumber label="Zoom" :min="-7" :max="7" :step="0.01" :default-value="0" />
@@ -57,26 +61,19 @@ const activeTab = ref<TabId>('zc')
       </div>
     </section>
 
-    <canvas id="screen"></canvas>
+    <section class="screen-area">
+      <canvas id="screen"></canvas>
+    </section>
 
     <section class="pagtabok-panel">
-      <p>RE</p>
-      <p>IM</p>
-      <PagtabokSlider label="Z" />
-      <PagtabokSlider label="C" />
-      <PagtabokSlider label="Alpha" />
-      <PagtabokSlider label="Beta" />
-      <PagtabokSlider label="Gamma" />
-      <PagtabokSlider label="Z Exponent" />
-      <PagtabokSlider label="C Exponent" />
+      <label for="re">RE</label>
+      <label for="im">IM</label>
 
-      <PagtabokSlider label="Z" :hide-label="true" />
-      <PagtabokSlider label="C" :hide-label="true" />
-      <PagtabokSlider label="Alpha" :hide-label="true" />
-      <PagtabokSlider label="Beta" :hide-label="true" />
-      <PagtabokSlider label="Gamma" :hide-label="true" />
-      <PagtabokSlider label="Z Exponent" :hide-label="true" />
-      <PagtabokSlider label="C Exponent" :hide-label="true" />
+      <template v-for="(pagtabokLabel, idx) in pagtabokLabels" :key="pagtabokLabel">
+        <label :for="pagtabokLabelsId[idx]">{{ pagtabokLabel }}</label>
+        <input type="range" :id="pagtabokLabelsId[idx]" min="0" max="1" value="0" step="0.0000001" />
+        <input type="range" :id="pagtabokLabelsIdIm[idx]" min="0" max="1" value="0" step="0.0000001" />
+      </template>
     </section>
   </main>
 </template>
@@ -102,20 +99,50 @@ main {
   gap: 0.5rem;
 }
 
-#screen {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+.screen-area {
   grid-area: canvas;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  background-color: var(--darkest);
+
+  >#screen {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .pagtabok-panel {
   display: grid;
   grid-area: pagtabok;
-}
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  background-color: var(--mid-light);
+  padding: 8px;
+  gap: 8px;
 
+  >* {
+    background-color: inherit;
+  }
+
+  >label[for='re'] {
+    grid-column-start: 2;
+  }
+
+  /* Slider Override */
+  input[type='range'] {
+    &::-moz-range-thumb {
+      background: var(--mid-dark);
+    }
+
+    &::-webkit-slider-thumb {
+      background: var(--mid-dark);
+    }
+  }
+}
 
 /* main pane styles */
 .tab-header {
