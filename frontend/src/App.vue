@@ -39,7 +39,7 @@ const fractalCtx = reactive<FractalContext>({
 
 const pagtabokCtx = reactive<PagtabokContext>({
   Z: { re: 0, im: 0 },
-  C: { re: 0, im: 0 },
+  C: { re: 1, im: 1 },
   Alpha: { re: 0, im: 0 },
   Beta: { re: 0, im: 0 },
   Gamma: { re: 0, im: 0 },
@@ -112,6 +112,11 @@ const pagtabokCtx = reactive<PagtabokContext>({
         <input v-model.number="pagtabokCtx[pagtabokLabel].im" type="range" :id="pagtabokLabelsIdIm[idx]" min="0" max="1"
           value="0" step="0.0000001" />
       </template>
+
+      <div v-for="n in 2" :key="n" class="endpoint-labels">
+        <span>CONSTANT</span>
+        <span>PARAMETERIZED</span>
+      </div>
     </section>
   </main>
 </template>
@@ -179,6 +184,24 @@ main {
 
     &::-webkit-slider-thumb {
       background: var(--mid-dark);
+    }
+  }
+
+  .endpoint-labels {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+
+    &:first-of-type {
+      grid-column-start: 2;
+    }
+
+    >* {
+      background-color: inherit;
+      font-size: 13.5px;
+    }
+
+    >span:last-of-type {
+      text-align: right;
     }
   }
 }
