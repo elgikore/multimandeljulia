@@ -1,15 +1,42 @@
 <script setup lang="ts">
 import SliderWithNumber from './components/templates/SliderWithNumber.vue'
-import { pagtabokLabels, pagtabokLabelsId, pagtabokLabelsIdIm } from './scripts/pagtabokLabel.ts'
-import type { PagtabokContext } from './scripts/pagtabokLabel.ts'
-import type { TabId } from './scripts/tabHeader.ts'
-import { tabs } from './scripts/tabHeader.ts'
+import { pagtabokLabels, pagtabokLabelsId, pagtabokLabelsIdIm } from './scripts/pagtabok.ts'
+import type { PagtabokContext } from './scripts/pagtabok.ts'
+import type { FractalContext, TabId } from './scripts/mainTab.ts'
+import { tabs } from './scripts/mainTab.ts'
 import { ref, reactive } from 'vue'
 
 // Tab header
 const activeTabMain = ref<TabId>('zc')
 
 // Contexts
+const fractalCtx = reactive<FractalContext>({
+  zc: {
+    z: { re: 0, im: 0 },
+    c: { re: 0.24, im: 0.56 }
+  },
+  coeff: {
+    alpha: { re: 1, im: 0 },
+    beta: { re: 1, im: 0 },
+    gamma: { re: 1, im: 0 },
+  },
+  exponent: {
+    z: { re: 2, im: 0 },
+    c: { re: 1, im: 0 },
+  },
+  bailout: {
+    bailoutSqr: 256,
+    escCriteriaCoeff: 1
+  },
+  view: {
+    offsetX: -0.75,
+    offsetY: 0,
+    zoom: 0,
+    maxIterations: 100,
+    gammaCorrection: 1
+  },
+})
+
 const pagtabokCtx = reactive<PagtabokContext>({
   Z: { re: 0, im: 0 },
   C: { re: 0, im: 0 },
@@ -129,11 +156,12 @@ main {
 .pagtabok-panel {
   display: grid;
   grid-area: pagtabok;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 0.5fr repeat(2, 1fr);
   grid-template-rows: repeat(7, 1fr);
   background-color: var(--mid-light);
   padding: 8px;
   gap: 8px;
+  align-items: center;
 
   >* {
     background-color: inherit;
